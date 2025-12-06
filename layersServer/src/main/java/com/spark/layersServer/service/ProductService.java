@@ -1,0 +1,58 @@
+package com.spark.layersServer.service;
+
+import com.spark.layersServer.model.Product;
+import com.spark.layersServer.model.ProductVariant;
+import com.spark.layersServer.repository.ProductRepository;
+import com.spark.layersServer.repository.ProductVariantRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ProductService {
+    
+    @Autowired
+    private ProductRepository productRepository;
+    
+    @Autowired
+    private ProductVariantRepository productVariantRepository;
+    
+    public Page<Product> getAllProducts(Pageable pageable) {
+        return productRepository.findAll(pageable);
+    }
+    
+    public Page<Product> getProductsByCategory(Integer categoryId, Pageable pageable) {
+        return productRepository.findByCategoryCategoryId(categoryId, pageable);
+    }
+    
+    public Page<Product> getProductsByCategoryAndPriceRange(Integer categoryId, 
+                                                           BigDecimal minPrice, 
+                                                           BigDecimal maxPrice, 
+                                                           Pageable pageable) {
+        return productRepository.findByCategoryAndPriceRange(categoryId, minPrice, maxPrice, pageable);
+    }
+    
+    @Transactional(readOnly = true)
+    public Optional<Product> getProductById(Integer productId) {
+        return productRepository.findById(productId);
+    }
+    
+    @Transactional(readOnly = true)
+    public Product getProductWithDetails(Integer productId) {
+        Product product = productRepository.findById(productId)
+            .orElseThrow(() -> new RuntimeException("Product not found"));
+        
+        // Load variants and images
+        List<ProductVariant> variants = productVariantRepository.findByProductProductId(productId);
+        product.setVariants(variants);
+        
+        return product;
+    }
+}
+
