@@ -27,7 +27,8 @@ const AdminDashboard = () => {
   const { showToast } = useToast();
   const { user, isAuthenticated } = useSelector((state) => state.auth);
   const [activeTab, setActiveTab] = useState("categories");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   React.useEffect(() => {
     if (!isAuthenticated) {
@@ -42,16 +43,16 @@ const AdminDashboard = () => {
 
   // Mobile-first: sidebar closed on mobile by default
   React.useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setIsSidebarOpen(false);
-      } else {
-        setIsSidebarOpen(true);
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      if (!mobile) {
+        setIsSidebarOpen(true); // Always open on desktop
       }
     };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   if (!isAuthenticated || !isAdmin(user?.roles)) return null;
@@ -69,12 +70,11 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-white flex flex-col md:flex-row">
       {/* Sidebar */}
       <motion.aside
-        initial={{ x: "-100%" }}
-        animate={{ x: isSidebarOpen ? 0 : "-100%" }}
+        initial={false}
+        animate={{ x: isSidebarOpen ? 0 : (isMobile ? "-100%" : 0) }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className={cn(
-          "bg-gradient-primary text-white h-screen fixed md:relative left-0 top-0 z-50 md:z-40 w-64 md:w-64 overflow-y-auto shadow-xl",
-          !isSidebarOpen && "hidden md:block"
+          "bg-gradient-primary text-white h-screen fixed md:relative left-0 top-0 z-50 md:z-40 w-64 md:w-64 overflow-y-auto shadow-xl"
         )}>
         <div className="p-4 md:p-6">
           <h1 className="text-2xl md:text-3xl font-black mb-1 tracking-tighter text-white font-horizon">
@@ -91,7 +91,7 @@ const AdminDashboard = () => {
                 key={item.id}
                 onClick={() => {
                   setActiveTab(item.id);
-                  if (window.innerWidth < 768) {
+                  if (isMobile) {
                     setIsSidebarOpen(false);
                   }
                 }}
@@ -125,8 +125,11 @@ const AdminDashboard = () => {
       </motion.aside>
 
       {/* Mobile Overlay */}
-      {isSidebarOpen && (
-        <div
+      {isSidebarOpen && isMobile && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           className="fixed inset-0 bg-black/50 z-40 md:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
@@ -136,12 +139,22 @@ const AdminDashboard = () => {
       <div className="flex-1 min-h-screen w-full md:w-auto">
         {/* Header */}
         <header className="bg-white h-16 md:h-20 px-4 md:px-8 flex items-center justify-between shadow-sm sticky top-0 z-30">
-          <button
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="p-2 hover:bg-primary/10 rounded-lg text-primary transition-colors"
-            aria-label="Toggle menu">
-            {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="flex items-center gap-3 md:gap-4">
+            <button
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              className="p-2 hover:bg-primary/10 rounded-lg text-primary transition-colors"
+              aria-label="Toggle menu">
+              {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+            {/* Mobile: Show current section name */}
+            {isMobile && (
+              <div>
+                <p className="font-bold text-primary text-sm">
+                  {menuItems.find(item => item.id === activeTab)?.label || 'Admin'}
+                </p>
+              </div>
+            )}
+          </div>
 
           <div className="flex items-center gap-2 md:gap-4">
             <div className="text-right hidden sm:block">
