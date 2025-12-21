@@ -81,7 +81,7 @@ const Shop = () => {
               <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none w-4 h-4" />
             </div>
           </div>
-        </div>
+        </motion.div>
 
         <div className="flex flex-col md:flex-row gap-12">
           {/* Filters Sidebar */}
