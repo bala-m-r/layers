@@ -62,7 +62,7 @@ const Home = () => {
             </motion.span>
           </h3>
           <p className="text-lg md:text-2xl text-white/90 leading-relaxed font-medium max-w-3xl mx-auto">
-            Founded in 2025, Layers was born from a desire to strip back fashion to its essence. No loud logos, just impeccable silhouettes and fabric that speaks for itself.
+            Founded in 2025, <span className="font-horizon">Layers</span> was born from a desire to strip back fashion to its essence. No loud logos, just impeccable silhouettes and fabric that speaks for itself.
           </p>
         </motion.div>
       </section>

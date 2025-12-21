@@ -10,7 +10,7 @@ const Footer = () => {
                     {/* Brand */}
                     <div className="col-span-1 md:col-span-1">
                         <Link to="/" className="inline-block mb-4 md:mb-6">
-                            <span className="text-2xl md:text-3xl font-black tracking-tighter text-primary">
+                            <span className="text-2xl md:text-3xl font-black tracking-tighter text-primary font-horizon">
                                 LAYERS
                                 <span className="text-accent-red font-bold text-3xl md:text-4xl leading-none inline-block transform translate-y-0.5">.</span>
                             </span>
@@ -78,7 +78,7 @@ const Footer = () => {
 
                 <div className="pt-6 md:pt-8 border-t-2 border-primary/10 flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4">
                     <p className="text-text-secondary text-xs md:text-sm">
-                        © {new Date().getFullYear()} Layers Inc. All rights reserved.
+                        © {new Date().getFullYear()} <span className="font-horizon">Layers</span> Inc. All rights reserved.
                     </p>
                     <p className="text-text-secondary text-xs md:text-sm flex items-center gap-1">
                         Made with <Heart size={12} className="md:w-3.5 md:h-3.5 text-accent-red fill-accent-red" /> in Design City

@@ -1,5 +1,6 @@
 package com.spark.layersServer.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -25,6 +26,7 @@ public class CartItem {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cart_id", nullable = false)
+    @JsonIgnoreProperties({"items"})
     private Cart cart;
 
     @ManyToOne(fetch = FetchType.LAZY)

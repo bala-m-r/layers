@@ -36,6 +36,7 @@ module.exports = {
       fontFamily: {
         sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
         display: ["Outfit", "Inter", "sans-serif"], // For headings if we add Outfit, otherwise fall back to Inter
+        horizon: ["Horizon", "Outfit", "Inter", "sans-serif"], // Horizon font for brand name
       },
       boxShadow: {
         'soft': '0 4px 20px -2px rgba(0, 90, 156, 0.08)',

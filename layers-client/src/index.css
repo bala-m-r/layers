@@ -4,6 +4,43 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
 
+/* Horizon Font - Uncomment when font files are added to public/fonts/ directory
+   To use Horizon font:
+   1. Download Horizon font files
+   2. Place them in public/fonts/ directory (Horizon.woff2, Horizon-Bold.woff2, Horizon-Black.woff2)
+   3. Uncomment the @font-face declarations below
+   
+@font-face {
+  font-family: 'Horizon';
+  src: url('/fonts/Horizon.woff2') format('woff2'),
+       url('/fonts/Horizon.woff') format('woff'),
+       url('/fonts/Horizon.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Horizon';
+  src: url('/fonts/Horizon-Bold.woff2') format('woff2'),
+       url('/fonts/Horizon-Bold.woff') format('woff'),
+       url('/fonts/Horizon-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Horizon';
+  src: url('/fonts/Horizon-Black.woff2') format('woff2'),
+       url('/fonts/Horizon-Black.woff') format('woff'),
+       url('/fonts/Horizon-Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+*/
+
 html {
   scroll-behavior: smooth;
 }

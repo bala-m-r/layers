@@ -94,7 +94,7 @@ const Checkout = () => {
         key: process.env.REACT_APP_RAZORPAY_KEY_ID || 'your-razorpay-key-id',
         amount: typeof amount === 'string' ? parseInt(amount) : amount,
         currency: 'INR',
-        name: 'LAYERS',
+        name: 'LAYERS', // Note: Razorpay payment modal - font controlled by Razorpay
         description: `Order #${orderId}`,
         order_id: orderId,
         handler: async (response) => {

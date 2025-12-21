@@ -1,5 +1,6 @@
 package com.spark.layersServer.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -25,6 +26,7 @@ public class Address {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
+    @JsonIgnoreProperties({"addresses", "orders", "cart"})
     private Customer customer;
 
     @Column(name = "address_line1", nullable = false, length = 255)

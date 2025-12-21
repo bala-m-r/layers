@@ -54,7 +54,7 @@ const Signup = () => {
             Create your account
           </h2>
           <p className="text-center text-sm md:text-base text-text-secondary">
-            Join Layers today
+            Join <span className="font-horizon">Layers</span> today
           </p>
         </motion.div>
         <motion.form

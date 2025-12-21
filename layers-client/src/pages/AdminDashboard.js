@@ -77,7 +77,7 @@ const AdminDashboard = () => {
           !isSidebarOpen && "hidden md:block"
         )}>
         <div className="p-4 md:p-6">
-          <h1 className="text-2xl md:text-3xl font-black mb-1 tracking-tighter text-white">
+          <h1 className="text-2xl md:text-3xl font-black mb-1 tracking-tighter text-white font-horizon">
             LAYERS
           </h1>
           {/* <p className="text-white/80 text-xs font-bold tracking-widest uppercase">Admin Panel</p> */}

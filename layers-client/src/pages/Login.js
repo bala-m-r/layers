@@ -37,7 +37,7 @@ const Login = () => {
             Sign in to your account
           </h2>
           <p className="text-center text-sm md:text-base text-text-secondary">
-            Welcome back to Layers
+            Welcome back to <span className="font-horizon">Layers</span>
           </p>
         </motion.div>
         <motion.form
