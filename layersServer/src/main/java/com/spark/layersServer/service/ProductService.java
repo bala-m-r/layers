@@ -4,6 +4,7 @@ import com.spark.layersServer.model.Product;
 import com.spark.layersServer.model.ProductVariant;
 import com.spark.layersServer.repository.ProductRepository;
 import com.spark.layersServer.repository.ProductVariantRepository;
+import com.spark.layersServer.repository.ProductImageRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +23,9 @@ public class ProductService {
     
     @Autowired
     private ProductVariantRepository productVariantRepository;
+    
+    @Autowired
+    private ProductImageRepository productImageRepository;
     
     public Page<Product> getAllProducts(Pageable pageable) {
         return productRepository.findAll(pageable);
@@ -48,9 +52,20 @@ public class ProductService {
         Product product = productRepository.findById(productId)
             .orElseThrow(() -> new RuntimeException("Product not found"));
         
-        // Load variants and images
+        // Load variants with their images
         List<ProductVariant> variants = productVariantRepository.findByProductProductId(productId);
+        for (ProductVariant variant : variants) {
+            // Load variant-specific images
+            List<com.spark.layersServer.model.ProductImage> variantImages = 
+                productImageRepository.findByVariantVariantId(variant.getVariantId());
+            variant.setImages(variantImages);
+        }
         product.setVariants(variants);
+        
+        // Load product-level images (images not associated with any variant)
+        List<com.spark.layersServer.model.ProductImage> productImages = 
+            productImageRepository.findByProductProductIdAndVariantIsNull(productId);
+        product.setImages(productImages);
         
         return product;
     }

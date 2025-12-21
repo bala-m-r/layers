@@ -16,8 +16,8 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(exclude = {"product"})
-@ToString(exclude = {"product"})
+@EqualsAndHashCode(exclude = {"product", "variant"})
+@ToString(exclude = {"product", "variant"})
 public class ProductImage {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,6 +28,11 @@ public class ProductImage {
     @JoinColumn(name = "product_id", nullable = false)
     @JsonIgnoreProperties({"images", "variants", "category"})
     private Product product;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "variant_id", nullable = true)
+    @JsonIgnoreProperties({"product", "inventory", "images"})
+    private ProductVariant variant;
 
     @Column(name = "image_url", nullable = false, columnDefinition = "TEXT")
     private String imageUrl;

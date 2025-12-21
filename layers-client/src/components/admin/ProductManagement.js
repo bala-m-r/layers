@@ -20,8 +20,8 @@ const ProductManagement = () => {
     description: '',
     brand: '',
     basePrice: '',
-    variants: [{ size: '', color: '', price: '', stock: '' }],
-    imageUrls: [''],
+    variants: [{ size: '', color: '', price: '', stock: '', imageUrls: [''] }],
+    imageUrls: [''], // Product-level fallback images
   });
 
   useEffect(() => {
@@ -64,6 +64,7 @@ const ProductManagement = () => {
             color: v.color,
             price: parseFloat(v.price),
             stock: parseInt(v.stock),
+            imageUrls: (v.imageUrls || []).filter(url => url.trim() !== ''),
           })),
         imageUrls: formData.imageUrls.filter(url => url.trim() !== ''),
       };
@@ -98,7 +99,7 @@ const ProductManagement = () => {
   const addVariant = () => {
     setFormData({
       ...formData,
-      variants: [...formData.variants, { size: '', color: '', price: '', stock: '' }],
+      variants: [...formData.variants, { size: '', color: '', price: '', stock: '', imageUrls: [''] }],
     });
   };
 
@@ -112,6 +113,28 @@ const ProductManagement = () => {
   const updateVariant = (index, field, value) => {
     const newVariants = [...formData.variants];
     newVariants[index][field] = value;
+    setFormData({ ...formData, variants: newVariants });
+  };
+
+  const addVariantImage = (variantIndex) => {
+    const newVariants = [...formData.variants];
+    if (!newVariants[variantIndex].imageUrls) {
+      newVariants[variantIndex].imageUrls = [''];
+    } else {
+      newVariants[variantIndex].imageUrls.push('');
+    }
+    setFormData({ ...formData, variants: newVariants });
+  };
+
+  const removeVariantImage = (variantIndex, imageIndex) => {
+    const newVariants = [...formData.variants];
+    newVariants[variantIndex].imageUrls = newVariants[variantIndex].imageUrls.filter((_, i) => i !== imageIndex);
+    setFormData({ ...formData, variants: newVariants });
+  };
+
+  const updateVariantImage = (variantIndex, imageIndex, value) => {
+    const newVariants = [...formData.variants];
+    newVariants[variantIndex].imageUrls[imageIndex] = value;
     setFormData({ ...formData, variants: newVariants });
   };
 
@@ -152,8 +175,11 @@ const ProductManagement = () => {
             color: v.color || '',
             price: v.price || '',
             stock: v.inventory?.stock || '',
+            imageUrls: v.images?.length > 0 
+              ? v.images.map(img => img.imageUrl)
+              : [''],
           }))
-          : [{ size: '', color: '', price: '', stock: '' }],
+          : [{ size: '', color: '', price: '', stock: '', imageUrls: [''] }],
         imageUrls: fullProduct.images?.length > 0
           ? fullProduct.images.map(img => img.imageUrl)
           : [''],
@@ -288,54 +314,93 @@ const ProductManagement = () => {
                     <Plus size={14} /> Add Variant
                   </button>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-6">
                   {formData.variants.map((variant, index) => (
-                    <div key={index} className="grid grid-cols-12 gap-3 items-center">
-                      <div className="col-span-3">
-                        <input
-                          type="text"
-                          placeholder="Size"
-                          value={variant.size}
-                          onChange={(e) => updateVariant(index, 'size', e.target.value)}
-                          className={cn(inputClass, "bg-white py-2")}
-                        />
+                    <div key={index} className="bg-white p-4 rounded-xl border-2 border-primary/10">
+                      {/* Variant Basic Info */}
+                      <div className="grid grid-cols-12 gap-3 items-center mb-4">
+                        <div className="col-span-3">
+                          <input
+                            type="text"
+                            placeholder="Size"
+                            value={variant.size}
+                            onChange={(e) => updateVariant(index, 'size', e.target.value)}
+                            className={cn(inputClass, "bg-white py-2")}
+                          />
+                        </div>
+                        <div className="col-span-3">
+                          <input
+                            type="text"
+                            placeholder="Color"
+                            value={variant.color}
+                            onChange={(e) => updateVariant(index, 'color', e.target.value)}
+                            className={cn(inputClass, "bg-white py-2")}
+                          />
+                        </div>
+                        <div className="col-span-3">
+                          <input
+                            type="number"
+                            step="0.01"
+                            placeholder="Price"
+                            value={variant.price}
+                            onChange={(e) => updateVariant(index, 'price', e.target.value)}
+                            className={cn(inputClass, "bg-white py-2")}
+                          />
+                        </div>
+                        <div className="col-span-2">
+                          <input
+                            type="number"
+                            placeholder="Stock"
+                            value={variant.stock}
+                            onChange={(e) => updateVariant(index, 'stock', e.target.value)}
+                            className={cn(inputClass, "bg-white py-2")}
+                          />
+                        </div>
+                        <div className="col-span-1 flex justify-center">
+                          <button
+                            type="button"
+                            onClick={() => removeVariant(index)}
+                            className="text-accent-red hover:text-red-600 p-2 hover:bg-red-50 rounded-full transition-colors"
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        </div>
                       </div>
-                      <div className="col-span-3">
-                        <input
-                          type="text"
-                          placeholder="Color"
-                          value={variant.color}
-                          onChange={(e) => updateVariant(index, 'color', e.target.value)}
-                          className={cn(inputClass, "bg-white py-2")}
-                        />
-                      </div>
-                      <div className="col-span-3">
-                        <input
-                          type="number"
-                          step="0.01"
-                          placeholder="Price"
-                          value={variant.price}
-                          onChange={(e) => updateVariant(index, 'price', e.target.value)}
-                          className={cn(inputClass, "bg-white py-2")}
-                        />
-                      </div>
-                      <div className="col-span-2">
-                        <input
-                          type="number"
-                          placeholder="Stock"
-                          value={variant.stock}
-                          onChange={(e) => updateVariant(index, 'stock', e.target.value)}
-                          className={cn(inputClass, "bg-white py-2")}
-                        />
-                      </div>
-                      <div className="col-span-1 flex justify-center">
-                        <button
-                          type="button"
-                          onClick={() => removeVariant(index)}
-                          className="text-red-400 hover:text-red-600 p-2 hover:bg-red-50 rounded-full transition-colors"
-                        >
-                          <Trash2 size={18} />
-                        </button>
+
+                      {/* Variant Images */}
+                      <div className="border-t border-primary/10 pt-4">
+                        <div className="flex justify-between items-center mb-3">
+                          <label className="text-xs font-bold text-primary uppercase tracking-wider">
+                            Variant Images ({variant.size} / {variant.color})
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => addVariantImage(index)}
+                            className="text-primary font-bold text-xs hover:underline flex items-center gap-1"
+                          >
+                            <ImageIcon size={14} /> Add Image
+                          </button>
+                        </div>
+                        <div className="space-y-2">
+                          {(variant.imageUrls || ['']).map((imageUrl, imgIndex) => (
+                            <div key={imgIndex} className="flex gap-2 items-center">
+                              <input
+                                type="text"
+                                placeholder="Image URL"
+                                value={imageUrl}
+                                onChange={(e) => updateVariantImage(index, imgIndex, e.target.value)}
+                                className={cn(inputClass, "bg-white py-2 flex-1")}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => removeVariantImage(index, imgIndex)}
+                                className="text-accent-red hover:text-red-600 p-2 hover:bg-red-50 rounded-lg transition-colors"
+                              >
+                                <X size={16} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   ))}

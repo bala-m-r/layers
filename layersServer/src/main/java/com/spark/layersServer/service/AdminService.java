@@ -113,14 +113,27 @@ public class AdminService {
                 inventory.setVariant(variant);
                 inventory.setStock(variantRequest.getStock());
                 inventoryRepository.save(inventory);
+                
+                // Create variant-specific images
+                if (variantRequest.getImageUrls() != null && !variantRequest.getImageUrls().isEmpty()) {
+                    for (int i = 0; i < variantRequest.getImageUrls().size(); i++) {
+                        ProductImage image = new ProductImage();
+                        image.setProduct(product);
+                        image.setVariant(variant);
+                        image.setImageUrl(variantRequest.getImageUrls().get(i));
+                        image.setIsPrimary(i == 0); // First image is primary for this variant
+                        productImageRepository.save(image);
+                    }
+                }
             }
         }
         
-        // Create images
+        // Create product-level images (fallback if no variant images)
         if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
             for (int i = 0; i < request.getImageUrls().size(); i++) {
                 ProductImage image = new ProductImage();
                 image.setProduct(product);
+                image.setVariant(null); // Product-level image
                 image.setImageUrl(request.getImageUrls().get(i));
                 image.setIsPrimary(i == 0); // First image is primary
                 productImageRepository.save(image);
@@ -154,7 +167,64 @@ public class AdminService {
             product.setBasePrice(request.getBasePrice());
         }
         
-        return productRepository.save(product);
+        product = productRepository.save(product);
+        
+        // Update variants and their images
+        if (request.getVariants() != null && !request.getVariants().isEmpty()) {
+            // Delete existing variant images
+            List<ProductVariant> existingVariants = productVariantRepository.findByProductProductId(productId);
+            for (ProductVariant existingVariant : existingVariants) {
+                productImageRepository.deleteByVariantVariantId(existingVariant.getVariantId());
+            }
+            
+            // Delete and recreate variants
+            productVariantRepository.deleteAll(existingVariants);
+            
+            for (ProductVariantRequest variantRequest : request.getVariants()) {
+                ProductVariant variant = new ProductVariant();
+                variant.setProduct(product);
+                variant.setSize(variantRequest.getSize());
+                variant.setColor(variantRequest.getColor());
+                variant.setPrice(variantRequest.getPrice());
+                variant = productVariantRepository.save(variant);
+                
+                // Update inventory
+                Inventory inventory = inventoryRepository.findByVariantVariantId(variant.getVariantId())
+                    .orElse(new Inventory());
+                inventory.setVariant(variant);
+                inventory.setStock(variantRequest.getStock());
+                inventoryRepository.save(inventory);
+                
+                // Create variant-specific images
+                if (variantRequest.getImageUrls() != null && !variantRequest.getImageUrls().isEmpty()) {
+                    for (int i = 0; i < variantRequest.getImageUrls().size(); i++) {
+                        ProductImage image = new ProductImage();
+                        image.setProduct(product);
+                        image.setVariant(variant);
+                        image.setImageUrl(variantRequest.getImageUrls().get(i));
+                        image.setIsPrimary(i == 0);
+                        productImageRepository.save(image);
+                    }
+                }
+            }
+        }
+        
+        // Update product-level images
+        if (request.getImageUrls() != null) {
+            productImageRepository.deleteByProductProductIdAndVariantIsNull(productId);
+            for (int i = 0; i < request.getImageUrls().size(); i++) {
+                if (request.getImageUrls().get(i) != null && !request.getImageUrls().get(i).trim().isEmpty()) {
+                    ProductImage image = new ProductImage();
+                    image.setProduct(product);
+                    image.setVariant(null);
+                    image.setImageUrl(request.getImageUrls().get(i));
+                    image.setIsPrimary(i == 0);
+                    productImageRepository.save(image);
+                }
+            }
+        }
+        
+        return product;
     }
     
     @Transactional

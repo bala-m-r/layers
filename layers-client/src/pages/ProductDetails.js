@@ -32,8 +32,21 @@ const ProductDetails = () => {
       const defaultVariant = currentProduct.variants[0];
       setSelectedVariant(defaultVariant);
       setSelectedSize(defaultVariant.size);
+      // Set images for the default variant
+      if (defaultVariant.images && defaultVariant.images.length > 0) {
+        setCurrentImageIndex(0);
+      }
     }
   }, [currentProduct]);
+
+  // Update images when variant changes
+  useEffect(() => {
+    if (selectedVariant?.images && selectedVariant.images.length > 0) {
+      setCurrentImageIndex(0);
+    } else if (currentProduct?.images && currentProduct.images.length > 0) {
+      setCurrentImageIndex(0);
+    }
+  }, [selectedVariant, currentProduct]);
 
   const showToast = (message, type = 'success') => {
     setToast({ isVisible: true, message, type });
@@ -83,7 +96,10 @@ const ProductDetails = () => {
     return <div className="text-center py-20 text-2xl font-black font-display text-primary bg-white min-h-screen">Product not found</div>;
   }
 
-  const images = currentProduct.images || [];
+  // Get images: variant-specific images take priority, fallback to product images
+  const images = selectedVariant?.images && selectedVariant.images.length > 0
+    ? selectedVariant.images
+    : (currentProduct.images || []);
   const availableSizes = [...new Set(currentProduct.variants?.map(v => v.size) || [])];
 
   return (
@@ -178,6 +194,12 @@ const ProductDetails = () => {
                         onClick={() => {
                           setSelectedSize(size);
                           setSelectedVariant(variant);
+                          // Reset to first image when variant changes
+                          if (variant?.images && variant.images.length > 0) {
+                            setCurrentImageIndex(0);
+                          } else if (currentProduct?.images && currentProduct.images.length > 0) {
+                            setCurrentImageIndex(0);
+                          }
                         }}
                         disabled={!isInStock}
                         className={cn(

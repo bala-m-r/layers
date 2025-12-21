@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 public class ProductVariantRequest {
@@ -22,5 +23,7 @@ public class ProductVariantRequest {
     @NotNull(message = "Stock is required")
     @Positive(message = "Stock must be positive")
     private Integer stock;
+    
+    private List<String> imageUrls; // Variant-specific images
 }
 
