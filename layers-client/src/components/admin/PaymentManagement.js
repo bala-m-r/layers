@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
+import { useToast } from '../../contexts/ToastContext';
 import Button from '../Button';
 import { CreditCard, ShoppingBag, DollarSign } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 const PaymentManagement = () => {
+  const { showToast } = useToast();
   const [payments, setPayments] = useState([]);
   const [orders, setOrders] = useState([]);
   const [activeView, setActiveView] = useState('payments');
@@ -24,7 +26,7 @@ const PaymentManagement = () => {
       const data = await adminService.getAllPayments();
       setPayments(data);
     } catch (error) {
-      alert('Failed to load payments: ' + error.message);
+      showToast('Failed to load payments: ' + error.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -36,7 +38,7 @@ const PaymentManagement = () => {
       const data = await adminService.getAllOrders();
       setOrders(data);
     } catch (error) {
-      alert('Failed to load orders: ' + error.message);
+      showToast('Failed to load orders: ' + error.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -207,7 +209,7 @@ const PaymentManagement = () => {
                               await adminService.updateOrderStatus(order.orderId, e.target.value);
                               fetchOrders();
                             } catch (error) {
-                              alert('Failed to update order status: ' + error.message);
+                              showToast('Failed to update order status: ' + error.message, 'error');
                             }
                           }}
                           className={cn("px-2.5 py-1 rounded-full text-xs font-bold border", getStatusColor(order.orderStatus))}

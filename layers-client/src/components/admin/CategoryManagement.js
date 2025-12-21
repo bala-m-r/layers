@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import { productService } from '../../services/productService';
+import { useToast } from '../../contexts/ToastContext';
 import Button from '../Button';
 import { Edit, Trash2, Plus, X, Layers } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const CategoryManagement = () => {
+  const { showToast } = useToast();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -26,7 +28,7 @@ const CategoryManagement = () => {
       const data = await productService.getCategories();
       setCategories(data);
     } catch (error) {
-      alert('Failed to load categories: ' + error.message);
+      showToast('Failed to load categories: ' + error.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -49,8 +51,9 @@ const CategoryManagement = () => {
       setEditingCategory(null);
       setFormData({ name: '', description: '', parentId: null });
       fetchCategories();
+      showToast(editingCategory ? 'Category updated successfully' : 'Category created successfully', 'success');
     } catch (error) {
-      alert('Error: ' + (error.response?.data || error.message));
+      showToast('Error: ' + (error.response?.data || error.message), 'error');
     }
   };
 
@@ -71,8 +74,9 @@ const CategoryManagement = () => {
     try {
       await adminService.deleteCategory(categoryId);
       fetchCategories();
+      showToast('Category deleted successfully', 'success');
     } catch (error) {
-      alert('Error: ' + (error.response?.data || error.message));
+      showToast('Error: ' + (error.response?.data || error.message), 'error');
     }
   };
 

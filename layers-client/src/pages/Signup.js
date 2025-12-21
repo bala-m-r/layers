@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useToast } from '../contexts/ToastContext';
 import { signup } from '../store/slices/authSlice';
 import Button from '../components/Button';
 
 const Signup = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const { loading, error } = useSelector((state) => state.auth);
   const [formData, setFormData] = useState({
     username: '',
@@ -19,11 +21,11 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match');
+      showToast('Passwords do not match', 'warning');
       return;
     }
     if (formData.password.length < 6) {
-      alert('Password must be at least 6 characters long');
+      showToast('Password must be at least 6 characters long', 'warning');
       return;
     }
     try {
@@ -33,8 +35,8 @@ const Signup = () => {
         password: formData.password,
       }));
       if (signup.fulfilled.match(result)) {
-        alert('Registration successful! Please login.');
-        navigate('/login');
+        showToast('Registration successful! Please login.', 'success');
+        setTimeout(() => navigate('/login'), 1500);
       }
     } catch (error) {
       // Error is handled by the slice

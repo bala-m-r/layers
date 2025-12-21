@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import { isAdmin } from '../../utils/roleUtils';
+import { useToast } from '../../contexts/ToastContext';
 import Button from '../Button';
 import { RefreshCw, Shield, ShieldOff, Users } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 const UserManagement = () => {
+  const { showToast } = useToast();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +21,7 @@ const UserManagement = () => {
       const data = await adminService.getAllUsers();
       setUsers(data);
     } catch (error) {
-      alert('Failed to load users: ' + error.message);
+      showToast('Failed to load users: ' + error.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -37,7 +39,7 @@ const UserManagement = () => {
       await adminService.updateUserRole(userId, newRole);
       fetchUsers();
     } catch (error) {
-      alert('Error: ' + (error.response?.data || error.message));
+      showToast('Error: ' + (error.response?.data || error.message), 'error');
     }
   };
 

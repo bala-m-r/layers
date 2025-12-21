@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import { couponService } from '../../services/couponService';
+import { useToast } from '../../contexts/ToastContext';
 import Button from '../Button';
 import { Edit, Trash2, Plus, X, Tag } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const CouponManagement = () => {
+  const { showToast } = useToast();
   const [coupons, setCoupons] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -33,7 +35,7 @@ const CouponManagement = () => {
       const data = await couponService.getAllCoupons();
       setCoupons(data);
     } catch (error) {
-      alert('Failed to load coupons: ' + error.message);
+      showToast('Failed to load coupons: ' + error.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -62,7 +64,7 @@ const CouponManagement = () => {
       resetForm();
       fetchCoupons();
     } catch (error) {
-      alert('Error: ' + (error.response?.data || error.message));
+      showToast('Error: ' + (error.response?.data || error.message), 'error');
     }
   };
 
@@ -104,7 +106,7 @@ const CouponManagement = () => {
       await adminService.deleteCoupon(couponId);
       fetchCoupons();
     } catch (error) {
-      alert('Error: ' + (error.response?.data || error.message));
+      showToast('Error: ' + (error.response?.data || error.message), 'error');
     }
   };
 

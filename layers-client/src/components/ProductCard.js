@@ -1,32 +1,59 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, Eye, Heart } from 'lucide-react';
-import { addToCart } from '../store/slices/cartSlice';
+import { addToCart, fetchCart } from '../store/slices/cartSlice';
+import SignInModal from './SignInModal';
+import Toast from './Toast';
 import { cn } from '../utils/cn';
 
 const ProductCard = ({ product }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [showSignInModal, setShowSignInModal] = useState(false);
+  const [toast, setToast] = useState({ isVisible: false, message: '', type: 'success' });
   const dispatch = useDispatch();
+  const { isAuthenticated } = useSelector((state) => state.auth);
 
   if (!product) return null;
 
   const primaryImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
   const imageUrl = primaryImage?.imageUrl || "/placeholder-image.jpg";
   const basePrice = product.basePrice || 0;
+  const firstVariant = product.variants?.[0];
 
   // Mock colors for now
   const colors = ['#000000', '#F5F5F5', '#4169E1'];
 
+  const showToast = (message, type = 'success') => {
+    setToast({ isVisible: true, message, type });
+  };
+
   const handleQuickAdd = async (e) => {
     e.preventDefault();
     e.stopPropagation();
+    
+    if (!isAuthenticated) {
+      setShowSignInModal(true);
+      return;
+    }
+
+    if (!firstVariant) {
+      showToast('Product variant not available', 'warning');
+      return;
+    }
+
     setIsAdding(true);
-    // Simulate API call
-    setTimeout(() => setIsAdding(false), 800);
-    // dispatch(addToCart({ variantId: product.variants?.[0]?.variantId, quantity: 1 }));
+    try {
+      await dispatch(addToCart({ variantId: firstVariant.variantId, quantity: 1 })).unwrap();
+      await dispatch(fetchCart()); // Refresh cart count
+      showToast('Added to cart!', 'success');
+    } catch (error) {
+      showToast('Failed to add to cart: ' + (error.message || 'Unknown error'), 'error');
+    } finally {
+      setIsAdding(false);
+    }
   };
 
   return (
@@ -154,6 +181,21 @@ const ProductCard = ({ product }) => {
           </div>
         </div>
       </Link>
+
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isVisible={toast.isVisible}
+        onClose={() => setToast({ ...toast, isVisible: false })}
+      />
+
+      {/* Sign In Modal */}
+      <SignInModal
+        isOpen={showSignInModal}
+        onClose={() => setShowSignInModal(false)}
+        message="Please sign in to add items to your cart"
+      />
     </motion.div>
   );
 };

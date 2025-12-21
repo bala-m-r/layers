@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import { productService } from '../../services/productService';
+import { useToast } from '../../contexts/ToastContext';
 import { Trash2, Edit, Plus, X, Image as ImageIcon, Search, Filter } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import Button from '../Button';
 
 const ProductManagement = () => {
+  const { showToast } = useToast();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -42,7 +44,7 @@ const ProductManagement = () => {
       const response = await productService.getProducts({ page: 0, size: 100 });
       setProducts(response.content || []);
     } catch (error) {
-      alert('Failed to load products: ' + error.message);
+      showToast('Failed to load products: ' + error.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -75,8 +77,9 @@ const ProductManagement = () => {
       setEditingProduct(null);
       resetForm();
       fetchProducts();
+      showToast(editingProduct ? 'Product updated successfully' : 'Product created successfully', 'success');
     } catch (error) {
-      alert('Error: ' + (error.response?.data || error.message));
+      showToast('Error: ' + (error.response?.data || error.message), 'error');
     }
   };
 
@@ -157,7 +160,7 @@ const ProductManagement = () => {
       });
       setShowForm(true);
     } catch (error) {
-      alert('Failed to load product details: ' + error.message);
+      showToast('Failed to load product details: ' + error.message, 'error');
     }
   };
 
@@ -168,8 +171,9 @@ const ProductManagement = () => {
     try {
       await adminService.deleteProduct(productId);
       fetchProducts();
+      showToast(editingProduct ? 'Product updated successfully' : 'Product created successfully', 'success');
     } catch (error) {
-      alert('Error: ' + (error.response?.data || error.message));
+      showToast('Error: ' + (error.response?.data || error.message), 'error');
     }
   };
 

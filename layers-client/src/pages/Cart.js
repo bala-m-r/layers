@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { fetchCart, removeFromCart } from '../store/slices/cartSlice';
 import { cartService } from '../services/cartService';
+import { useToast } from '../contexts/ToastContext';
 import Button from '../components/Button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
@@ -11,6 +12,7 @@ import { cn } from '../utils/cn';
 const Cart = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const { items, loading } = useSelector((state) => state.cart);
   const { isAuthenticated } = useSelector((state) => state.auth);
 
@@ -39,8 +41,9 @@ const Cart = () => {
         // Optimistically update UI would be better, but we'll stick to simple flow
         await cartService.updateCartItemQuantity(cartItemId, newQuantity);
         dispatch(fetchCart());
+        showToast('Quantity updated successfully', 'success');
       } catch (error) {
-        alert('Failed to update quantity');
+        showToast('Failed to update quantity: ' + (error.message || 'Unknown error'), 'error');
       }
     }
   };
@@ -108,8 +111,9 @@ const Cart = () => {
                           onClick={async () => {
                             try {
                               await dispatch(removeFromCart(item.cartItemId)).unwrap();
+                              showToast('Item removed from cart', 'success');
                             } catch (error) {
-                              alert('Failed to remove item');
+                              showToast('Failed to remove item: ' + (error.message || 'Unknown error'), 'error');
                             }
                           }}
                           className="text-text-secondary hover:text-accent-red transition-colors p-1 flex-shrink-0"

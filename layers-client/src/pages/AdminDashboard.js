@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../contexts/ToastContext";
 import { motion } from "framer-motion";
 import {
   LayoutDashboard,
@@ -23,6 +24,7 @@ import { cn } from "../utils/cn";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const { user, isAuthenticated } = useSelector((state) => state.auth);
   const [activeTab, setActiveTab] = useState("categories");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -34,7 +36,7 @@ const AdminDashboard = () => {
     }
     if (!isAdmin(user?.roles)) {
       navigate("/");
-      alert("Access denied. Admin privileges required.");
+      showToast("Access denied. Admin privileges required.", "error");
     }
   }, [isAuthenticated, user, navigate]);
 

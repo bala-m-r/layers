@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import { bannerService } from '../../services/bannerService';
+import { useToast } from '../../contexts/ToastContext';
 import Button from '../Button';
 import { Edit, Trash2, Plus, X, Image as ImageIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { imageUploadService } from '../../services/imageUploadService';
 
 const BannerManagement = () => {
+  const { showToast } = useToast();
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -34,7 +36,7 @@ const BannerManagement = () => {
       const data = await bannerService.getAllBanners();
       setBanners(data);
     } catch (error) {
-      alert('Failed to load banners: ' + error.message);
+      showToast('Failed to load banners: ' + error.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -48,7 +50,7 @@ const BannerManagement = () => {
       const url = await imageUploadService.uploadImage(file);
       setFormData({ ...formData, imageUrl: url });
     } catch (error) {
-      alert('Failed to upload image: ' + error.message);
+      showToast('Failed to upload image: ' + error.message, 'error');
     } finally {
       setUploading(false);
     }
@@ -73,7 +75,7 @@ const BannerManagement = () => {
       resetForm();
       fetchBanners();
     } catch (error) {
-      alert('Error: ' + (error.response?.data || error.message));
+      showToast('Error: ' + (error.response?.data || error.message), 'error');
     }
   };
 
@@ -113,7 +115,7 @@ const BannerManagement = () => {
       await adminService.deleteBanner(bannerId);
       fetchBanners();
     } catch (error) {
-      alert('Error: ' + (error.response?.data || error.message));
+      showToast('Error: ' + (error.response?.data || error.message), 'error');
     }
   };
 

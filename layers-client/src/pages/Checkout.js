@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '../contexts/ToastContext';
 import { motion } from 'framer-motion';
 import { CreditCard, MapPin, Truck, CheckCircle, AlertCircle } from 'lucide-react';
 import { orderService } from '../services/orderService';
@@ -11,6 +12,7 @@ import { cn } from '../utils/cn';
 
 const Checkout = () => {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const { items } = useSelector((state) => state.cart);
   const { isAuthenticated, user } = useSelector((state) => state.auth);
   const [loading, setLoading] = useState(false);
@@ -70,7 +72,7 @@ const Checkout = () => {
   const handleAddressSubmit = (e) => {
     e.preventDefault();
     if (!address.addressLine1 || !address.city || !address.state || !address.pincode) {
-      alert('Please fill in all required address fields');
+      showToast('Please fill in all required address fields', 'warning');
       return;
     }
     setCurrentStep(2);
@@ -102,9 +104,10 @@ const Checkout = () => {
               response.razorpay_payment_id,
               response.razorpay_signature
             );
+            showToast('Payment successful! Order placed.', 'success');
             navigate('/orders');
           } catch (error) {
-            alert('Payment verification failed: ' + (error.response?.data || error.message));
+            showToast('Payment verification failed: ' + (error.response?.data || error.message), 'error');
           }
         },
         prefill: {
@@ -123,20 +126,20 @@ const Checkout = () => {
       };
 
       if (!window.Razorpay) {
-        alert('Razorpay SDK not loaded. Check internet connection.');
+        showToast('Razorpay SDK not loaded. Check internet connection.', 'error');
         setLoading(false);
         return;
       }
 
       const razorpay = new window.Razorpay(options);
       razorpay.on('payment.failed', function (response) {
-        alert('Payment failed: ' + response.error.description);
+        showToast('Payment failed: ' + response.error.description, 'error');
         setLoading(false);
       });
       razorpay.open();
     } catch (error) {
       console.error(error);
-      alert('Failed to process order: ' + (error.response?.data?.message || error.message));
+      showToast('Failed to process order: ' + (error.response?.data?.message || error.message), 'error');
       setLoading(false);
     }
   };

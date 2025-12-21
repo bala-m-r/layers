@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchProductById } from '../store/slices/productSlice';
-import { addToCart } from '../store/slices/cartSlice';
+import { addToCart, fetchCart } from '../store/slices/cartSlice';
 import Button from '../components/Button';
+import Toast from '../components/Toast';
+import SignInModal from '../components/SignInModal';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Star, ShieldCheck, Truck, ArrowRight } from 'lucide-react';
 import { cn } from '../utils/cn';
@@ -18,6 +20,8 @@ const ProductDetails = () => {
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [showSignInModal, setShowSignInModal] = useState(false);
+  const [toast, setToast] = useState({ isVisible: false, message: '', type: 'success' });
 
   useEffect(() => {
     dispatch(fetchProductById(id));
@@ -31,39 +35,43 @@ const ProductDetails = () => {
     }
   }, [currentProduct]);
 
+  const showToast = (message, type = 'success') => {
+    setToast({ isVisible: true, message, type });
+  };
+
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      alert('Please login to add items to cart');
-      navigate('/login');
+      setShowSignInModal(true);
       return;
     }
     if (!selectedVariant) {
-      alert('Please select a size');
+      showToast('Please select a size', 'warning');
       return;
     }
     try {
       await dispatch(addToCart({ variantId: selectedVariant.variantId, quantity })).unwrap();
-      alert('Item added to cart successfully!');
+      await dispatch(fetchCart()); // Refresh cart to update count
+      showToast('Item added to cart successfully!', 'success');
     } catch (error) {
-      alert('Failed to add item to cart: ' + (error.message || 'Unknown error'));
+      showToast('Failed to add item to cart: ' + (error.message || 'Unknown error'), 'error');
     }
   };
 
   const handleBuyNow = async () => {
     if (!isAuthenticated) {
-      alert('Please login to continue');
-      navigate('/login');
+      setShowSignInModal(true);
       return;
     }
     if (!selectedVariant) {
-      alert('Please select a size');
+      showToast('Please select a size', 'warning');
       return;
     }
     try {
       await dispatch(addToCart({ variantId: selectedVariant.variantId, quantity })).unwrap();
+      await dispatch(fetchCart());
       navigate('/checkout');
     } catch (error) {
-      alert('Failed to add item to cart: ' + (error.message || 'Unknown error'));
+      showToast('Failed to add item to cart: ' + (error.message || 'Unknown error'), 'error');
     }
   };
 
@@ -243,6 +251,21 @@ const ProductDetails = () => {
           </div>
         </div>
       </div>
+
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isVisible={toast.isVisible}
+        onClose={() => setToast({ ...toast, isVisible: false })}
+      />
+
+      {/* Sign In Modal */}
+      <SignInModal
+        isOpen={showSignInModal}
+        onClose={() => setShowSignInModal(false)}
+        message="Please sign in to add items to your cart"
+      />
     </div>
   );
 };
