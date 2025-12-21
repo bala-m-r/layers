@@ -54,38 +54,40 @@ const Orders = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-royal"></div>
-          <p className="text-gray-500 animate-pulse">Loading orders...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+          <p className="text-primary font-bold animate-pulse">Loading orders...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-24 pb-12">
+    <div className="min-h-screen bg-white pt-20 md:pt-24 pb-8 md:pb-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-black mb-2 text-text-primary">My Orders</h1>
-        <p className="text-text-secondary mb-8">Track and manage your recent purchases</p>
+        <h1 className="text-2xl md:text-3xl font-black mb-2 text-primary">My Orders</h1>
+        <p className="text-text-secondary mb-6 md:mb-8 text-sm md:text-base">Track and manage your recent purchases</p>
 
         {orders.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20 bg-white rounded-3xl shadow-soft"
+            className="text-center py-12 md:py-20 bg-white rounded-2xl md:rounded-3xl shadow-soft border-2 border-primary/10"
           >
-            <div className="bg-gray-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-400">
-              <ShoppingBag size={40} />
+            <div className="bg-primary/10 w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 text-primary">
+              <ShoppingBag size={32} className="md:w-10 md:h-10" />
             </div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-2">No orders yet</h3>
-            <p className="text-gray-500 mb-8">Looks like you haven't made any purchases yet.</p>
-            <button
+            <h3 className="text-xl md:text-2xl font-black text-primary mb-2">No orders yet</h3>
+            <p className="text-text-secondary mb-6 md:mb-8 text-sm md:text-base px-4">Looks like you haven't made any purchases yet.</p>
+            <motion.button
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => navigate('/shop')}
-              className="bg-primary-royal text-white px-8 py-3 rounded-full font-bold shadow-lg shadow-primary-royal/30 hover:bg-primary-dark transition-all transform hover:-translate-y-1"
+              className="bg-gradient-primary text-white px-6 md:px-8 py-2.5 md:py-3 rounded-full font-black shadow-glow hover:shadow-glow-lg transition-all genz-button text-sm md:text-base"
             >
               Start Shopping
-            </button>
+            </motion.button>
           </motion.div>
         ) : (
           <div className="space-y-6">
@@ -100,21 +102,21 @@ const Orders = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
-                    className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-soft transition-all duration-300"
+                    className="bg-white rounded-xl md:rounded-2xl shadow-sm border-2 border-primary/10 overflow-hidden hover:shadow-md hover:border-primary/20 transition-all duration-300"
                   >
                     {/* Header Summary */}
                     <div
-                      className="p-6 cursor-pointer"
+                      className="p-4 md:p-6 cursor-pointer"
                       onClick={() => setExpandedOrder(isExpanded ? null : order.orderId)}
                     >
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                          <div className="bg-primary-light/20 p-3 rounded-xl text-primary-royal">
-                            <Package size={24} />
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
+                        <div className="flex items-center gap-3 md:gap-4">
+                          <div className="bg-primary/10 p-2 md:p-3 rounded-xl text-primary flex-shrink-0">
+                            <Package size={20} className="md:w-6 md:h-6" />
                           </div>
-                          <div>
-                            <h3 className="font-bold text-lg">Order #{order.orderId}</h3>
-                            <p className="text-sm text-gray-500">
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-black text-base md:text-lg text-primary">Order #{order.orderId}</h3>
+                            <p className="text-xs md:text-sm text-text-secondary">
                               {new Date(order.createdAt).toLocaleDateString(undefined, {
                                 year: 'numeric', month: 'long', day: 'numeric'
                               })}
@@ -122,46 +124,45 @@ const Orders = () => {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-6">
-                          <div className="text-right hidden md:block">
-                            <p className="text-sm text-gray-500">Total Amount</p>
-                            <p className="font-bold text-lg text-primary-royal">₹{(order.totalAmount || 0).toLocaleString()}</p>
+                        <div className="flex items-center justify-between md:justify-end gap-4">
+                          <div className="text-left md:text-right">
+                            <p className="text-xs md:text-sm text-text-secondary">Total</p>
+                            <p className="font-black text-base md:text-lg text-primary">₹{(order.totalAmount || 0).toLocaleString()}</p>
                           </div>
-                          <div className="bg-gray-100 p-2 rounded-full transition-transform duration-300" style={{ transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-                            <ChevronDown size={20} className="text-gray-600" />
+                          <div className="bg-primary/10 p-2 rounded-full transition-transform duration-300 flex-shrink-0" style={{ transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+                            <ChevronDown size={18} className="text-primary" />
                           </div>
                         </div>
                       </div>
 
-                      {/* Mini Stepper (Always visible if space permits, or just current status text) */}
-                      <div className="mt-6 pt-4 border-t border-gray-100">
+                      {/* Mini Stepper */}
+                      <div className="mt-4 md:mt-6 pt-3 md:pt-4 border-t-2 border-primary/10">
                         <div className="flex justify-between items-center relative">
                           {/* Progress Bar background */}
-                          <div className="absolute top-1/2 left-0 w-full h-1 bg-gray-100 -translate-y-1/2 z-0 rounded-full" />
+                          <div className="absolute top-1/2 left-0 w-full h-1 bg-primary/10 -translate-y-1/2 z-0 rounded-full" />
                           {/* Active Progress Bar */}
                           <div
-                            className="absolute top-1/2 left-0 h-1 bg-primary-royal -translate-y-1/2 z-0 rounded-full transition-all duration-1000"
+                            className="absolute top-1/2 left-0 h-1 bg-gradient-primary -translate-y-1/2 z-0 rounded-full transition-all duration-1000"
                             style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
                           />
 
                           {steps.map((step, i) => {
                             const isActive = i + 1 <= currentStep;
-                            const isCurrent = i + 1 === currentStep;
                             const Icon = step.icon;
 
                             return (
-                              <div key={i} className="relative z-10 flex flex-col items-center gap-2">
+                              <div key={i} className="relative z-10 flex flex-col items-center gap-1 md:gap-2">
                                 <div className={cn(
-                                  "w-8 h-8 rounded-full flex items-center justify-center transition-all duration-500 border-2",
+                                  "w-6 h-6 md:w-8 md:h-8 rounded-full flex items-center justify-center transition-all duration-500 border-2",
                                   isActive
-                                    ? "bg-primary-royal border-primary-royal text-white shadow-md scale-110"
-                                    : "bg-white border-gray-200 text-gray-300"
+                                    ? "bg-gradient-primary border-primary text-white shadow-glow scale-110"
+                                    : "bg-white border-primary/20 text-primary/30"
                                 )}>
-                                  <Icon size={14} />
+                                  <Icon size={12} className="md:w-3.5 md:h-3.5" />
                                 </div>
                                 <span className={cn(
-                                  "text-xs font-semibold absolute -bottom-6 whitespace-nowrap transition-colors duration-300",
-                                  isActive ? "text-primary-royal" : "text-gray-300"
+                                  "text-[10px] md:text-xs font-black absolute -bottom-5 md:-bottom-6 whitespace-nowrap transition-colors duration-300 hidden sm:block",
+                                  isActive ? "text-primary" : "text-text-secondary"
                                 )}>
                                   {step.label}
                                 </span>
@@ -181,12 +182,12 @@ const Orders = () => {
                           exit={{ height: 0, opacity: 0 }}
                           className="bg-gray-50/50 border-t border-gray-100"
                         >
-                          <div className="p-6">
-                            <h4 className="font-bold text-gray-700 mb-4">Items Ordered</h4>
-                            <div className="space-y-4">
+                          <div className="p-4 md:p-6">
+                            <h4 className="font-black text-primary mb-3 md:mb-4 text-sm md:text-base">Items Ordered</h4>
+                            <div className="space-y-3 md:space-y-4">
                               {order.items?.map((item) => (
-                                <div key={item.orderItemId} className="flex gap-4 items-center bg-white p-3 rounded-lg border border-gray-100 shadow-sm">
-                                  <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden shrink-0">
+                                <div key={item.orderItemId} className="flex gap-3 md:gap-4 items-center bg-white p-3 rounded-xl border-2 border-primary/10 shadow-sm">
+                                  <div className="w-12 h-12 md:w-16 md:h-16 bg-primary/10 rounded-lg overflow-hidden shrink-0">
                                     {item.variant?.product?.images?.[0]?.imageUrl ? (
                                       <img
                                         src={item.variant.product.images[0].imageUrl}
@@ -194,35 +195,39 @@ const Orders = () => {
                                         className="w-full h-full object-cover"
                                       />
                                     ) : (
-                                      <div className="w-full h-full flex items-center justify-center text-gray-300">
-                                        <ShoppingBag size={20} />
+                                      <div className="w-full h-full flex items-center justify-center text-primary/30">
+                                        <ShoppingBag size={16} className="md:w-5 md:h-5" />
                                       </div>
                                     )}
                                   </div>
-                                  <div className="flex-1">
-                                    <h5 className="font-bold text-gray-800">{item.variant?.product?.name}</h5>
-                                    <div className="flex gap-2 text-sm text-gray-500 mt-1">
-                                      <span className="bg-gray-100 px-2 py-0.5 rounded text-xs">{item.variant?.size}</span>
-                                      <span className="bg-gray-100 px-2 py-0.5 rounded text-xs">{item.variant?.color}</span>
-                                      <span>Qty: {item.quantity}</span>
+                                  <div className="flex-1 min-w-0">
+                                    <h5 className="font-black text-primary text-sm md:text-base line-clamp-1">{item.variant?.product?.name}</h5>
+                                    <div className="flex flex-wrap gap-2 text-xs md:text-sm text-text-secondary mt-1">
+                                      <span className="bg-primary/10 text-primary px-2 py-0.5 rounded text-xs font-bold">{item.variant?.size}</span>
+                                      <span className="bg-primary/10 text-primary px-2 py-0.5 rounded text-xs font-bold">{item.variant?.color}</span>
+                                      <span className="font-bold">Qty: {item.quantity}</span>
                                     </div>
                                   </div>
-                                  <div className="text-right">
-                                    <p className="font-bold text-gray-800">₹{((item.price || 0) * (item.quantity || 0)).toLocaleString()}</p>
+                                  <div className="text-right flex-shrink-0">
+                                    <p className="font-black text-primary text-sm md:text-base">₹{((item.price || 0) * (item.quantity || 0)).toLocaleString()}</p>
                                   </div>
                                 </div>
                               ))}
                             </div>
 
-                            <div className="mt-6 flex justify-end gap-3 border-t border-gray-200 pt-4">
+                            <div className="mt-4 md:mt-6 flex flex-col sm:flex-row justify-end gap-2 md:gap-3 border-t-2 border-primary/10 pt-3 md:pt-4">
                               {order.orderStatus === 'DELIVERED' && (
-                                <button className="text-sm font-bold text-gray-600 hover:text-primary-royal underline">
+                                <button className="text-xs md:text-sm font-black text-primary hover:text-primary-dark underline order-2 sm:order-1">
                                   Return Item
                                 </button>
                               )}
-                              <button className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-bold hover:bg-gray-50 transition-colors">
+                              <motion.button
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                className="px-3 md:px-4 py-2 bg-gradient-primary text-white rounded-xl text-xs md:text-sm font-black hover:shadow-glow transition-all shadow-glow order-1 sm:order-2"
+                              >
                                 Download Invoice
-                              </button>
+                              </motion.button>
                             </div>
                           </div>
                         </motion.div>

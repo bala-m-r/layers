@@ -142,34 +142,34 @@ const Checkout = () => {
   };
 
   // Input styles
-  const inputClass = "w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-royal/20 focus:border-primary-royal transition-all duration-200";
-  const labelClass = "block text-sm font-semibold text-text-secondary mb-1.5";
+  const inputClass = "w-full bg-white border-2 border-primary/30 rounded-xl px-3 md:px-4 py-2.5 md:py-3 text-primary placeholder:text-primary/50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200 text-sm md:text-base";
+  const labelClass = "block text-xs md:text-sm font-bold text-primary mb-1.5 md:mb-2";
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-24 pb-12">
+    <div className="min-h-screen bg-white pt-20 md:pt-24 pb-8 md:pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8"
         >
           {/* LEFT COLUMN: Steps */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-4 md:space-y-6">
 
             {/* Step 1: Shipping Address */}
             <div className={cn(
-              "bg-white rounded-2xl p-6 shadow-sm transition-all duration-300",
-              currentStep === 1 ? "ring-2 ring-primary-royal shadow-soft scale-[1.01]" : "opacity-80 grayscale-[0.5]"
+              "bg-white rounded-xl md:rounded-2xl p-4 md:p-6 shadow-sm border-2 transition-all duration-300",
+              currentStep === 1 ? "border-primary shadow-glow scale-[1.01]" : "border-primary/10 opacity-80"
             )}>
-              <div className="flex items-center gap-4 mb-6">
+              <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-6">
                 <div className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg transition-colors",
-                  currentStep === 1 ? "bg-primary-royal text-white" : "bg-gray-100 text-gray-400 bg-green-100 text-green-600"
+                  "w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-base md:text-lg transition-colors flex-shrink-0",
+                  currentStep === 1 ? "bg-gradient-primary text-white shadow-glow" : "bg-primary/20 text-primary"
                 )}>
-                  {currentStep > 1 ? <CheckCircle size={20} /> : '1'}
+                  {currentStep > 1 ? <CheckCircle size={18} className="md:w-5 md:h-5" /> : '1'}
                 </div>
-                <h2 className="text-xl font-bold flex items-center gap-2">
-                  <MapPin className="text-gray-400" size={20} />
+                <h2 className="text-lg md:text-xl font-black flex items-center gap-2 text-primary">
+                  <MapPin className="text-primary" size={18} className="md:w-5 md:h-5" />
                   Shipping Address
                 </h2>
               </div>
@@ -250,12 +250,14 @@ const Checkout = () => {
                   </div>
 
                   <div className="pt-4 flex justify-end">
-                    <button
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
                       type="submit"
-                      className="px-8 py-3 bg-primary-royal text-white font-bold rounded-lg hover:bg-primary-dark transition-colors shadow-lg shadow-primary-royal/20"
+                      className="px-6 md:px-8 py-2.5 md:py-3 bg-gradient-primary text-white font-black rounded-xl hover:shadow-glow-lg transition-all shadow-glow genz-button text-sm md:text-base"
                     >
                       Continue to Payment
-                    </button>
+                    </motion.button>
                   </div>
                 </motion.form>
               )}
@@ -263,52 +265,54 @@ const Checkout = () => {
 
             {/* Step 2: Payment */}
             <div className={cn(
-              "bg-white rounded-2xl p-6 shadow-sm transition-all duration-300",
-              currentStep === 2 ? "ring-2 ring-primary-royal shadow-soft scale-[1.01]" : "opacity-50"
+              "bg-white rounded-xl md:rounded-2xl p-4 md:p-6 shadow-sm border-2 transition-all duration-300",
+              currentStep === 2 ? "border-primary shadow-glow scale-[1.01]" : "border-primary/10 opacity-50"
             )}>
-              <div className="flex items-center gap-4 mb-6">
+              <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-6">
                 <div className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg transition-colors",
-                  currentStep === 2 ? "bg-primary-royal text-white" : "bg-gray-100 text-gray-400"
+                  "w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-base md:text-lg transition-colors flex-shrink-0",
+                  currentStep === 2 ? "bg-gradient-primary text-white shadow-glow" : "bg-primary/20 text-primary"
                 )}>
                   2
                 </div>
-                <h2 className="text-xl font-bold flex items-center gap-2">
-                  <CreditCard className="text-gray-400" size={20} />
+                <h2 className="text-lg md:text-xl font-black flex items-center gap-2 text-primary">
+                  <CreditCard className="text-primary" size={18} className="md:w-5 md:h-5" />
                   Payment Method
                 </h2>
               </div>
 
               {currentStep === 2 && (
                 <div className="space-y-4">
-                  <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
-                    <AlertCircle className="text-primary-royal shrink-0 mt-0.5" size={20} />
+                  <div className="bg-primary/10 border-2 border-primary/30 rounded-xl p-3 md:p-4 flex items-start gap-3">
+                    <AlertCircle className="text-primary shrink-0 mt-0.5" size={18} />
                     <div>
-                      <p className="text-sm text-blue-900 font-medium">Secure Payment via Razorpay</p>
-                      <p className="text-xs text-blue-700 mt-1">
+                      <p className="text-sm md:text-base text-primary font-bold">Secure Payment via Razorpay</p>
+                      <p className="text-xs md:text-sm text-primary/80 mt-1">
                         You will be redirected to Razorpay's secure gateway to complete your purchase using Card, UPI, or Netbanking.
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-4 flex justify-between items-center">
+                  <div className="pt-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
                     <button
                       onClick={() => setCurrentStep(1)}
-                      className="text-gray-500 hover:text-gray-800 font-medium text-sm"
+                      className="text-text-secondary hover:text-primary font-bold text-sm md:text-base order-2 sm:order-1"
                     >
-                      Back to Address
+                      ← Back to Address
                     </button>
-                    <button
+                    <motion.button
+                      whileHover={{ scale: loading ? 1 : 1.05 }}
+                      whileTap={{ scale: loading ? 1 : 0.95 }}
                       onClick={handlePlaceOrder}
                       disabled={loading}
-                      className="px-8 py-3 bg-primary-royal text-white font-bold rounded-lg hover:bg-primary-dark transition-all shadow-lg shadow-primary-royal/20 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="px-6 md:px-8 py-2.5 md:py-3 bg-gradient-primary text-white font-black rounded-xl hover:shadow-glow-lg transition-all shadow-glow flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed genz-button text-sm md:text-base order-1 sm:order-2"
                     >
                       {loading ? (
                         <>Processing...</>
                       ) : (
                         <>Pay ₹{calculateTotal().toLocaleString()}</>
                       )}
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
               )}
@@ -317,17 +321,17 @@ const Checkout = () => {
 
           {/* RIGHT COLUMN: Order Summary (Sticky) */}
           <div className="lg:col-span-5">
-            <div className="sticky top-24 space-y-6">
-              <div className="bg-white rounded-2xl p-6 shadow-soft">
-                <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-                  <Truck size={20} /> Order Summary
+            <div className="sticky top-20 md:top-24 space-y-4 md:space-y-6">
+              <div className="bg-white rounded-xl md:rounded-2xl p-4 md:p-6 shadow-soft border-2 border-primary/10">
+                <h3 className="text-lg md:text-xl font-black mb-4 md:mb-6 flex items-center gap-2 text-primary">
+                  <Truck size={18} className="md:w-5 md:h-5" /> Order Summary
                 </h3>
 
                 {/* Cart Items Scrollable */}
-                <div className="max-h-[300px] overflow-y-auto pr-2 space-y-4 mb-6 custom-scrollbar">
+                <div className="max-h-[200px] md:max-h-[300px] overflow-y-auto pr-2 space-y-3 md:space-y-4 mb-4 md:mb-6 custom-scrollbar">
                   {items.map((item) => (
-                    <div key={item.cartItemId} className="flex gap-4 items-center">
-                      <div className="w-16 h-16 bg-gray-100 rounded-md overflow-hidden shrink-0">
+                    <div key={item.cartItemId} className="flex gap-3 md:gap-4 items-center">
+                      <div className="w-12 h-12 md:w-16 md:h-16 bg-primary/10 rounded-lg overflow-hidden shrink-0">
                         {item.variant?.product?.images?.[0]?.imageUrl ? (
                           <img
                             src={item.variant.product.images[0].imageUrl}
@@ -335,16 +339,16 @@ const Checkout = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gray-200" />
+                          <div className="w-full h-full bg-primary/20" />
                         )}
                       </div>
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-sm line-clamp-1">{item.variant?.product?.name}</h4>
-                        <p className="text-xs text-gray-500">
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-bold text-xs md:text-sm line-clamp-1 text-primary">{item.variant?.product?.name}</h4>
+                        <p className="text-xs text-text-secondary">
                           {item.variant?.color} / {item.variant?.size} • Qty: {item.quantity}
                         </p>
                       </div>
-                      <div className="font-bold text-sm">
+                      <div className="font-black text-xs md:text-sm text-primary">
                         ₹{((item.variant?.price || 0) * item.quantity).toLocaleString()}
                       </div>
                     </div>
@@ -352,8 +356,8 @@ const Checkout = () => {
                 </div>
 
                 {/* Coupon */}
-                <div className="mb-6">
-                  <div className="flex gap-2">
+                <div className="mb-4 md:mb-6">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <input
                       type="text"
                       placeholder="Coupon Code"
@@ -364,11 +368,11 @@ const Checkout = () => {
                         setCouponSuccess('');
                       }}
                       disabled={!!appliedCoupon}
-                      className={cn(inputClass, "py-2 text-sm uppercase", appliedCoupon && "bg-gray-50")}
+                      className={cn(inputClass, "py-2 text-xs md:text-sm uppercase flex-1", appliedCoupon && "bg-primary/5")}
                     />
                     {appliedCoupon ? (
                       <button
-                        className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700 transition-colors"
+                        className="px-3 md:px-4 py-2 bg-accent-red text-white rounded-xl text-xs md:text-sm font-black hover:bg-red-700 transition-all shadow-sm"
                         onClick={() => {
                           setCouponCode('');
                           setAppliedCoupon(null);
@@ -381,38 +385,38 @@ const Checkout = () => {
                       </button>
                     ) : (
                       <button
-                        className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-black transition-colors"
+                        className="px-3 md:px-4 py-2 bg-gradient-primary text-white rounded-xl text-xs md:text-sm font-black hover:shadow-glow transition-all shadow-glow"
                         onClick={handleApplyCoupon}
                       >
                         Apply
                       </button>
                     )}
                   </div>
-                  {couponError && <p className="text-red-600 text-xs mt-1">{couponError}</p>}
-                  {couponSuccess && <p className="text-green-600 text-xs mt-1">{couponSuccess}</p>}
+                  {couponError && <p className="text-accent-red text-xs mt-1 font-bold">{couponError}</p>}
+                  {couponSuccess && <p className="text-accent-green text-xs mt-1 font-bold">{couponSuccess}</p>}
                 </div>
 
                 {/* Totals */}
-                <div className="space-y-3 border-t pt-4">
-                  <div className="flex justify-between text-gray-600">
+                <div className="space-y-2 md:space-y-3 border-t-2 border-primary/20 pt-3 md:pt-4">
+                  <div className="flex justify-between text-text-secondary text-sm md:text-base">
                     <span>Subtotal</span>
-                    <span>₹{calculateSubtotal().toLocaleString()}</span>
+                    <span className="font-bold text-primary">₹{calculateSubtotal().toLocaleString()}</span>
                   </div>
                   {discountAmount > 0 && (
-                    <div className="flex justify-between text-green-600">
+                    <div className="flex justify-between text-accent-green text-sm md:text-base">
                       <span>Discount ({appliedCoupon})</span>
-                      <span className="font-medium">-₹{discountAmount.toLocaleString()}</span>
+                      <span className="font-bold">-₹{discountAmount.toLocaleString()}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between text-text-secondary text-sm md:text-base">
                     <span>Shipping</span>
-                    <span className="text-green-600 font-medium">Free</span>
+                    <span className="text-accent-green font-bold">Free</span>
                   </div>
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between text-text-secondary text-sm md:text-base">
                     <span>Tax (GST included)</span>
                     <span>₹0.00</span>
                   </div>
-                  <div className="flex justify-between text-xl font-black text-primary-royal border-t pt-4 mt-2">
+                  <div className="flex justify-between text-lg md:text-xl font-black text-primary border-t-2 border-primary/20 pt-3 md:pt-4 mt-2">
                     <span>Total</span>
                     <span>₹{calculateTotal().toLocaleString()}</span>
                   </div>

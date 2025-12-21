@@ -26,65 +26,77 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+    <div className="min-h-screen flex items-center justify-center bg-white py-8 md:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-6 md:space-y-8">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <h2 className="text-center text-2xl md:text-3xl font-black text-gradient mb-2">
             Sign in to your account
           </h2>
-        </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+          <p className="text-center text-sm md:text-base text-text-secondary">
+            Welcome back to Layers
+          </p>
+        </motion.div>
+        <motion.form
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="mt-6 md:mt-8 space-y-4 md:space-y-6"
+          onSubmit={handleSubmit}
+        >
           {error && (
-            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+            <div className="bg-accent-red/10 border-2 border-accent-red text-accent-red px-4 py-3 rounded-xl font-bold text-sm">
               {typeof error === 'string' ? error : 'Login failed'}
             </div>
           )}
-          <div className="rounded-md shadow-sm -space-y-px">
+          <div className="space-y-4">
             <div>
+              <label className="block text-xs md:text-sm font-bold text-primary mb-1.5">Username or Email</label>
               <input
                 type="text"
                 required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary-royal focus:border-primary-royal focus:z-10 sm:text-sm"
-                placeholder="Username or Email"
+                className="w-full px-4 py-3 border-2 border-primary/30 rounded-xl placeholder:text-primary/50 text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all text-sm md:text-base"
+                placeholder="Enter username or email"
                 value={formData.usernameOrEmail}
                 onChange={(e) => setFormData({ ...formData, usernameOrEmail: e.target.value })}
               />
             </div>
             <div>
+              <label className="block text-xs md:text-sm font-bold text-primary mb-1.5">Password</label>
               <input
                 type="password"
                 required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary-royal focus:border-primary-royal focus:z-10 sm:text-sm"
-                placeholder="Password"
+                className="w-full px-4 py-3 border-2 border-primary/30 rounded-xl placeholder:text-primary/50 text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all text-sm md:text-base"
+                placeholder="Enter password"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between">
-            <div className="text-sm">
-              <Link to="/forgot-password" className="font-medium text-primary-royal hover:text-primary-dark">
-                Forgot your password?
-              </Link>
-            </div>
+          <div className="flex items-center justify-end">
+            <Link to="/forgot-password" className="text-xs md:text-sm font-bold text-primary hover:text-primary-dark transition-colors">
+              Forgot your password?
+            </Link>
           </div>
 
           <div>
-            <Button type="submit" variant="primary" className="w-full" disabled={loading}>
+            <Button type="submit" variant="primary" className="w-full py-3 md:py-4 text-base md:text-lg" disabled={loading}>
               {loading ? 'Signing in...' : 'Sign in'}
             </Button>
           </div>
 
           <div className="text-center">
-            <span className="text-sm text-gray-600">
+            <span className="text-xs md:text-sm text-text-secondary">
               Don't have an account?{' '}
-              <Link to="/signup" className="font-medium text-primary-royal hover:text-primary-dark">
+              <Link to="/signup" className="font-bold text-primary hover:text-primary-dark transition-colors">
                 Sign up
               </Link>
             </span>
           </div>
-        </form>
+        </motion.form>
       </div>
     </div>
   );

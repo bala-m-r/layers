@@ -68,26 +68,26 @@ const ProductDetails = () => {
   };
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center"><div className="w-10 h-10 border-4 border-primary-royal border-t-transparent rounded-full animate-spin"></div></div>;
+    return <div className="min-h-screen flex items-center justify-center bg-white"><div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
   }
 
   if (!currentProduct) {
-    return <div className="text-center py-20 text-2xl font-bold font-display">Product not found</div>;
+    return <div className="text-center py-20 text-2xl font-black font-display text-primary bg-white min-h-screen">Product not found</div>;
   }
 
   const images = currentProduct.images || [];
   const availableSizes = [...new Set(currentProduct.variants?.map(v => v.size) || [])];
 
   return (
-    <div className="min-h-screen bg-background-default pt-24 pb-20">
+    <div className="min-h-screen bg-white pt-20 md:pt-24 pb-12 md:pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 lg:gap-20">
           {/* Image Gallery */}
-          <div className="space-y-6">
+          <div className="space-y-4 md:space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="relative aspect-[3/4] bg-gray-100 rounded-2xl overflow-hidden shadow-soft"
+              className="relative aspect-[3/4] bg-primary/5 rounded-xl md:rounded-2xl overflow-hidden shadow-card"
             >
               <AnimatePresence mode="wait">
                 <motion.img
@@ -103,14 +103,16 @@ const ProductDetails = () => {
               </AnimatePresence>
             </motion.div>
 
-            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+            <div className="flex gap-3 md:gap-4 overflow-x-auto pb-2 scrollbar-hide">
               {images.map((image, index) => (
-                <button
+                <motion.button
                   key={image.imageId}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => setCurrentImageIndex(index)}
                   className={cn(
-                    "relative w-24 h-24 flex-shrink-0 rounded-xl overflow-hidden transition-all duration-300",
-                    index === currentImageIndex ? "ring-2 ring-offset-2 ring-primary-royal opacity-100" : "opacity-60 hover:opacity-100"
+                    "relative w-16 h-16 md:w-24 md:h-24 flex-shrink-0 rounded-lg md:rounded-xl overflow-hidden transition-all duration-300 border-2",
+                    index === currentImageIndex ? "border-primary shadow-glow opacity-100" : "border-primary/20 opacity-60 hover:opacity-100 hover:border-primary/50"
                   )}
                 >
                   <img
@@ -118,7 +120,7 @@ const ProductDetails = () => {
                     alt=""
                     className="w-full h-full object-cover"
                   />
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -131,101 +133,109 @@ const ProductDetails = () => {
               transition={{ delay: 0.2 }}
             >
               <div className="mb-2">
-                <span className="text-primary-royal font-bold tracking-widest uppercase text-sm">New Arrival</span>
+                <span className="text-primary font-black tracking-widest uppercase text-xs md:text-sm bg-primary/10 px-3 py-1 rounded-full">New Arrival</span>
               </div>
-              <h1 className="text-4xl md:text-5xl font-black mb-4 font-display text-text-primary leading-tight">{currentProduct.name}</h1>
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-black mb-3 md:mb-4 font-display text-primary leading-tight">{currentProduct.name}</h1>
 
-              <div className="flex items-center gap-4 mb-8">
-                <p className="text-3xl font-bold text-text-primary">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 md:gap-4 mb-6 md:mb-8">
+                <p className="text-2xl md:text-3xl font-black text-primary">
                   ₹{selectedVariant?.price ? selectedVariant.price.toLocaleString() : (currentProduct.basePrice || 0).toLocaleString()}
                 </p>
-                <div className="flex items-center gap-1 text-accent-amber">
-                  <Star className="fill-current w-5 h-5" />
-                  <span className="font-bold text-text-primary ml-1">4.9</span>
-                  <span className="text-text-muted text-sm font-normal">(128 Reviews)</span>
+                <div className="flex items-center gap-1 text-accent-yellow">
+                  <Star className="fill-current w-4 h-4 md:w-5 md:h-5" />
+                  <span className="font-black text-primary ml-1 text-sm md:text-base">4.9</span>
+                  <span className="text-text-secondary text-xs md:text-sm font-medium">(128 Reviews)</span>
                 </div>
               </div>
 
-              <p className="text-lg text-text-secondary mb-10 leading-relaxed font-light">{currentProduct.description}</p>
+              <p className="text-base md:text-lg text-text-secondary mb-6 md:mb-10 leading-relaxed font-medium">{currentProduct.description}</p>
 
               {/* Size Selector */}
-              <div className="mb-10">
-                <div className="flex justify-between items-center mb-4">
-                  <label className="text-sm font-bold uppercase tracking-wider text-text-primary">Select Size</label>
-                  <button className="text-sm text-primary-royal underline hover:text-primary-dark">Size Guide</button>
+              <div className="mb-6 md:mb-10">
+                <div className="flex justify-between items-center mb-3 md:mb-4">
+                  <label className="text-xs md:text-sm font-black uppercase tracking-wider text-primary">Select Size</label>
+                  <button className="text-xs md:text-sm text-primary underline hover:text-primary-dark font-bold">Size Guide</button>
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 md:gap-3">
                   {availableSizes.map((size) => {
                     const variant = currentProduct.variants.find(v => v.size === size);
                     const isInStock = variant?.inventory?.stock > 0;
                     const isSelected = selectedSize === size;
 
                     return (
-                      <button
+                      <motion.button
                         key={size}
+                        whileHover={isInStock ? { scale: 1.05 } : {}}
+                        whileTap={isInStock ? { scale: 0.95 } : {}}
                         onClick={() => {
                           setSelectedSize(size);
                           setSelectedVariant(variant);
                         }}
                         disabled={!isInStock}
                         className={cn(
-                          "py-3 rounded-lg font-bold text-sm transition-all duration-200 border-2",
-                          isSelected ? "border-primary-royal bg-primary-royal text-text-light" : "border-gray-200 text-text-secondary hover:border-gray-300",
-                          !isInStock && "opacity-40 cursor-not-allowed bg-gray-50 decoration-slate-400 line-through"
+                          "py-2 md:py-3 rounded-xl font-black text-xs md:text-sm transition-all duration-200 border-2",
+                          isSelected ? "border-primary bg-gradient-primary text-white shadow-glow" : "border-primary/30 text-primary hover:border-primary hover:bg-primary/10",
+                          !isInStock && "opacity-40 cursor-not-allowed bg-primary/5 line-through"
                         )}
                       >
                         {size}
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
               </div>
 
               {/* Actions */}
-              <div className="flex flex-col sm:flex-row gap-4 mb-10">
-                <div className="flex items-center border-2 border-gray-200 rounded-lg h-[52px]">
-                  <button
+              <div className="flex flex-col sm:flex-row gap-3 md:gap-4 mb-6 md:mb-10">
+                <div className="flex items-center border-2 border-primary/30 rounded-xl h-12 md:h-[52px]">
+                  <motion.button
+                    whileTap={{ scale: 0.9 }}
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="px-4 h-full hover:bg-gray-50 text-text-secondary font-bold text-xl transition-colors"
-                  >-</button>
-                  <span className="w-12 text-center font-bold text-lg">{quantity}</span>
-                  <button
+                    className="px-3 md:px-4 h-full hover:bg-primary/10 text-primary font-black text-lg md:text-xl transition-colors"
+                  >-</motion.button>
+                  <span className="w-10 md:w-12 text-center font-black text-base md:text-lg text-primary">{quantity}</span>
+                  <motion.button
+                    whileTap={{ scale: 0.9 }}
                     onClick={() => setQuantity(quantity + 1)}
                     disabled={selectedVariant?.inventory?.stock <= quantity}
-                    className="px-4 h-full hover:bg-gray-50 text-text-secondary font-bold text-xl transition-colors disabled:opacity-30"
-                  >+</button>
+                    className="px-3 md:px-4 h-full hover:bg-primary/10 text-primary font-black text-lg md:text-xl transition-colors disabled:opacity-30"
+                  >+</motion.button>
                 </div>
                 <Button
                   onClick={handleAddToCart}
                   variant="primary"
                   size="lg"
-                  className="flex-1 shadow-glow"
+                  className="flex-1 shadow-glow text-sm md:text-base"
                 >
                   Add to Cart
                 </Button>
-                <button className="p-3 border-2 border-gray-200 rounded-lg hover:border-accent-red hover:text-accent-red transition-all">
-                  <ShieldCheck className="w-6 h-6" />
-                </button>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="p-3 border-2 border-primary/30 rounded-xl hover:border-primary hover:text-primary transition-all"
+                >
+                  <ShieldCheck className="w-5 h-5 md:w-6 md:h-6" />
+                </motion.button>
               </div>
 
               {/* Features */}
-              <div className="grid grid-cols-2 gap-6 pt-8 border-t border-gray-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 pt-6 md:pt-8 border-t-2 border-primary/10">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 bg-green-100 rounded-full text-green-600 mt-1">
-                    <Check size={16} strokeWidth={3} />
+                  <div className="p-2 bg-accent-green/20 rounded-full text-accent-green mt-1 flex-shrink-0">
+                    <Check size={14} className="md:w-4 md:h-4" strokeWidth={3} />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm">Authenticity Guaranteed</h4>
-                    <p className="text-xs text-text-muted mt-1">Verified by our experts.</p>
+                    <h4 className="font-black text-xs md:text-sm text-primary">Authenticity Guaranteed</h4>
+                    <p className="text-xs text-text-secondary mt-1">Verified by our experts.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="p-2 bg-blue-100 rounded-full text-blue-600 mt-1">
-                    <Truck size={16} strokeWidth={3} />
+                  <div className="p-2 bg-primary/20 rounded-full text-primary mt-1 flex-shrink-0">
+                    <Truck size={14} className="md:w-4 md:h-4" strokeWidth={3} />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm">Free Shipping</h4>
-                    <p className="text-xs text-text-muted mt-1">On orders over ₹5000.</p>
+                    <h4 className="font-black text-xs md:text-sm text-primary">Free Shipping</h4>
+                    <p className="text-xs text-text-secondary mt-1">On orders over ₹5000.</p>
                   </div>
                 </div>
               </div>

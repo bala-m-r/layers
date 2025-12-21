@@ -40,84 +40,113 @@ const AdminDashboard = () => {
     { id: 'banners', label: 'Banners', icon: LayoutDashboard },
   ];
 
+  // Mobile-first: sidebar closed on mobile by default
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setIsSidebarOpen(false);
+      } else {
+        setIsSidebarOpen(true);
+      }
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-gray-100 flex">
+    <div className="min-h-screen bg-white flex flex-col md:flex-row">
       {/* Sidebar */}
       <motion.aside
-        initial={{ width: 280 }}
-        animate={{ width: isSidebarOpen ? 280 : 0 }}
-        className="bg-primary-royal text-white h-screen fixed left-0 top-0 z-40 overflow-hidden shadow-xl"
+        initial={{ x: '-100%' }}
+        animate={{ x: isSidebarOpen ? 0 : '-100%' }}
+        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+        className={cn(
+          "bg-gradient-primary text-white h-screen fixed md:relative left-0 top-0 z-50 md:z-40 w-64 md:w-64 overflow-y-auto shadow-xl",
+          !isSidebarOpen && "hidden md:block"
+        )}
       >
-        <div className="p-6">
-          <h1 className="text-3xl font-black mb-1 tracking-tighter">LAYERS</h1>
-          <p className="text-primary-light text-xs font-bold tracking-widest uppercase opacity-70">Admin Panel</p>
+        <div className="p-4 md:p-6">
+          <h1 className="text-2xl md:text-3xl font-black mb-1 tracking-tighter text-white">LAYERS</h1>
+          <p className="text-white/80 text-xs font-bold tracking-widest uppercase">Admin Panel</p>
         </div>
 
-        <nav className="mt-6 px-4 space-y-2">
+        <nav className="mt-4 md:mt-6 px-2 md:px-4 space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  if (window.innerWidth < 768) {
+                    setIsSidebarOpen(false);
+                  }
+                }}
                 className={cn(
-                  "flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all duration-200",
+                  "flex items-center gap-3 w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl transition-all duration-200 text-sm md:text-base",
                   activeTab === item.id
-                    ? "bg-white text-primary-royal font-bold shadow-soft"
-                    : "text-white/80 hover:bg-white/10 hover:text-white"
+                    ? "bg-white text-primary font-bold shadow-lg"
+                    : "text-white/90 hover:bg-white/20 hover:text-white"
                 )}
               >
-                <Icon size={20} />
-                <span>{item.label}</span>
+                <Icon size={18} className="flex-shrink-0" />
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="absolute bottom-8 left-0 w-full px-4">
+        <div className="absolute bottom-4 md:bottom-8 left-0 w-full px-2 md:px-4">
           <button
             onClick={() => navigate('/')}
-            className="flex items-center gap-3 w-full px-4 py-3 text-white/70 hover:text-white transition-colors"
+            className="flex items-center gap-3 w-full px-3 md:px-4 py-2.5 md:py-3 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-all"
           >
-            <Home size={20} />
-            <span>Back to Store</span>
+            <Home size={18} className="flex-shrink-0" />
+            <span className="text-sm md:text-base">Back to Store</span>
           </button>
         </div>
       </motion.aside>
 
+      {/* Mobile Overlay */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
       {/* Main Content */}
-      <div className={cn(
-        "flex-1 min-h-screen transition-all duration-300",
-        isSidebarOpen ? "ml-[280px]" : "ml-0"
-      )}>
+      <div className="flex-1 min-h-screen w-full md:w-auto">
         {/* Header */}
-        <header className="bg-white h-20 px-8 flex items-center justify-between shadow-sm sticky top-0 z-30">
+        <header className="bg-white h-16 md:h-20 px-4 md:px-8 flex items-center justify-between shadow-sm sticky top-0 z-30">
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="p-2 hover:bg-gray-100 rounded-lg text-gray-600 transition-colors"
+            className="p-2 hover:bg-primary/10 rounded-lg text-primary transition-colors"
+            aria-label="Toggle menu"
           >
             {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 md:gap-4">
             <div className="text-right hidden sm:block">
-              <p className="font-bold text-gray-800">{user?.username}</p>
-              <p className="text-xs text-gray-500">Administrator</p>
+              <p className="font-bold text-primary text-sm md:text-base">{user?.username}</p>
+              <p className="text-xs text-text-secondary">Administrator</p>
             </div>
-            <div className="w-10 h-10 bg-primary-royal text-white rounded-full flex items-center justify-center font-bold">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-gradient-primary text-white rounded-full flex items-center justify-center font-bold text-sm md:text-base">
               {user?.username?.[0]?.toUpperCase()}
             </div>
           </div>
         </header>
 
         {/* Content Area */}
-        <main className="p-8">
+        <main className="p-4 md:p-6 lg:p-8">
           <motion.div
             key={activeTab}
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3 }}
-            className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 min-h-[calc(100vh-140px)]"
+            className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-sm border border-primary/10 min-h-[calc(100vh-120px)] md:min-h-[calc(100vh-140px)]"
           >
             {activeTab === 'categories' && <CategoryManagement />}
             {activeTab === 'products' && <ProductManagement />}
