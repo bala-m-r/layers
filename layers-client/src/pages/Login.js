@@ -64,7 +64,7 @@ const Login = () => {
 
           <div className="flex items-center justify-between">
             <div className="text-sm">
-              <Link to="/forgot-password" className="font-medium text-primary-royal hover:text-primary-powder">
+              <Link to="/forgot-password" className="font-medium text-primary-royal hover:text-primary-dark">
                 Forgot your password?
               </Link>
             </div>
@@ -79,7 +79,7 @@ const Login = () => {
           <div className="text-center">
             <span className="text-sm text-gray-600">
               Don't have an account?{' '}
-              <Link to="/signup" className="font-medium text-primary-royal hover:text-primary-powder">
+              <Link to="/signup" className="font-medium text-primary-royal hover:text-primary-dark">
                 Sign up
               </Link>
             </span>

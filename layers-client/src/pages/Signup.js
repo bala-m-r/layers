@@ -106,7 +106,7 @@ const Signup = () => {
           <div className="text-center">
             <span className="text-sm text-gray-600">
               Already have an account?{' '}
-              <Link to="/login" className="font-medium text-primary-royal hover:text-primary-powder">
+              <Link to="/login" className="font-medium text-primary-royal hover:text-primary-dark">
                 Sign in
               </Link>
             </span>

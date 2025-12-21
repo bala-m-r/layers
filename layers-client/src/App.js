@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Provider } from "react-redux";
 import { store } from "./store/store";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
 import ProductDetails from "./pages/ProductDetails";
@@ -14,50 +15,67 @@ import Orders from "./pages/Orders";
 import AdminDashboard from "./pages/AdminDashboard";
 import "./App.css";
 
+import { AnimatePresence } from "framer-motion";
+import { useLocation } from "react-router-dom";
+
+// Separate component to use useLocation hook inside Router
+const AnimatedRoutes = () => {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route
+          path="/"
+          element={<Home />}
+        />
+        <Route
+          path="/shop"
+          element={<Shop />}
+        />
+        <Route
+          path="/product/:id"
+          element={<ProductDetails />}
+        />
+        <Route
+          path="/cart"
+          element={<Cart />}
+        />
+        <Route
+          path="/checkout"
+          element={<Checkout />}
+        />
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+        <Route
+          path="/signup"
+          element={<Signup />}
+        />
+        <Route
+          path="/orders"
+          element={<Orders />}
+        />
+        <Route
+          path="/admin"
+          element={<AdminDashboard />}
+        />
+      </Routes>
+    </AnimatePresence>
+  );
+};
+
 function App() {
   return (
     <Provider store={store}>
       <Router>
-        <div className="App">
+        <div className="App bg-background-default min-h-screen text-text-primary font-sans flex flex-col">
           <Navbar />
-          <Routes>
-            <Route
-              path="/"
-              element={<Home />}
-            />
-            <Route
-              path="/shop"
-              element={<Shop />}
-            />
-            <Route
-              path="/product/:id"
-              element={<ProductDetails />}
-            />
-            <Route
-              path="/cart"
-              element={<Cart />}
-            />
-            <Route
-              path="/checkout"
-              element={<Checkout />}
-            />
-            <Route
-              path="/login"
-              element={<Login />}
-            />
-            <Route
-              path="/signup"
-              element={<Signup />}
-            />
-            <Route
-              path="/orders"
-              element={<Orders />}
-            />
-            <Route
-              path="/admin"
-              element={<AdminDashboard />}
-            />
-          </Routes>
+          <main className="flex-grow">
+            <AnimatedRoutes />
+          </main>
+          <Footer />
         </div>
       </Router>
     </Provider>

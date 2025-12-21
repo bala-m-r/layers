@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import { productService } from '../../services/productService';
+import { Trash2, Edit, Plus, X, Image as ImageIcon, Search, Filter } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '../../utils/cn';
 import Button from '../Button';
 
 const ProductManagement = () => {
@@ -65,10 +68,8 @@ const ProductManagement = () => {
 
       if (editingProduct) {
         await adminService.updateProduct(editingProduct.productId, productData);
-        alert('Product updated successfully!');
       } else {
         await adminService.createProduct(productData);
-        alert('Product created successfully!');
       }
       setShowForm(false);
       setEditingProduct(null);
@@ -144,11 +145,11 @@ const ProductManagement = () => {
         basePrice: fullProduct.basePrice || '',
         variants: fullProduct.variants?.length > 0
           ? fullProduct.variants.map(v => ({
-              size: v.size || '',
-              color: v.color || '',
-              price: v.price || '',
-              stock: v.inventory?.stock || '',
-            }))
+            size: v.size || '',
+            color: v.color || '',
+            price: v.price || '',
+            stock: v.inventory?.stock || '',
+          }))
           : [{ size: '', color: '', price: '', stock: '' }],
         imageUrls: fullProduct.images?.length > 0
           ? fullProduct.images.map(img => img.imageUrl)
@@ -166,237 +167,294 @@ const ProductManagement = () => {
     }
     try {
       await adminService.deleteProduct(productId);
-      alert('Product deleted successfully!');
       fetchProducts();
     } catch (error) {
       alert('Error: ' + (error.response?.data || error.message));
     }
   };
 
+  const inputClass = "w-full bg-background-subtle border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary-royal/20 focus:border-primary-royal transition-all text-sm";
+  const labelClass = "block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2";
+
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">Product Management</h2>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h2 className="text-2xl font-black text-text-primary font-display">Products</h2>
+          <p className="text-text-secondary">Manage inventory and product variants</p>
+        </div>
         <Button
           onClick={() => {
             setShowForm(!showForm);
             setEditingProduct(null);
             resetForm();
           }}
-          variant="primary"
+          className="shadow-glow"
+          icon={showForm ? X : Plus}
         >
-          {showForm ? 'Cancel' : '+ Add Product'}
+          {showForm ? 'Cancel' : 'Add Product'}
         </Button>
       </div>
 
-      {showForm && (
-        <form onSubmit={handleSubmit} className="mb-6 p-6 bg-background-bone rounded-lg">
-          <h3 className="text-xl font-semibold mb-4">
-            {editingProduct ? 'Edit Product' : 'Create New Product'}
-          </h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div>
-              <label className="block text-sm font-semibold mb-2">Category *</label>
-              <select
-                required
-                value={formData.categoryId}
-                onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-                className="w-full border rounded px-3 py-2"
-              >
-                <option value="">Select Category</option>
-                {categories.map((cat) => (
-                  <option key={cat.categoryId} value={cat.categoryId}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-2">Product Name *</label>
-              <input
-                type="text"
-                required
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full border rounded px-3 py-2"
-                placeholder="e.g., Classic White Shirt"
-              />
-            </div>
-          </div>
+      <AnimatePresence>
+        {showForm && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <form onSubmit={handleSubmit} className="mb-8 p-8 bg-white border border-gray-100 shadow-soft rounded-2xl">
+              <h3 className="text-xl font-bold mb-8 text-text-primary border-b border-gray-100 pb-4">
+                {editingProduct ? 'Edit Product' : 'New Product Details'}
+              </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div>
-              <label className="block text-sm font-semibold mb-2">Brand</label>
-              <input
-                type="text"
-                value={formData.brand}
-                onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                className="w-full border rounded px-3 py-2"
-                placeholder="e.g., Layers"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-2">Base Price (₹) *</label>
-              <input
-                type="number"
-                required
-                step="0.01"
-                min="0"
-                value={formData.basePrice}
-                onChange={(e) => setFormData({ ...formData, basePrice: e.target.value })}
-                className="w-full border rounded px-3 py-2"
-                placeholder="999.00"
-              />
-            </div>
-          </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                  <label className={labelClass}>Category *</label>
+                  <select
+                    required
+                    value={formData.categoryId}
+                    onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="">Select Category</option>
+                    {categories.map((cat) => (
+                      <option key={cat.categoryId} value={cat.categoryId}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelClass}>Product Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className={inputClass}
+                    placeholder="Short Name"
+                  />
+                </div>
+              </div>
 
-          <div className="mb-4">
-            <label className="block text-sm font-semibold mb-2">Description</label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full border rounded px-3 py-2"
-              rows="3"
-              placeholder="Product description..."
-            />
-          </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                  <label className={labelClass}>Brand</label>
+                  <input
+                    type="text"
+                    value={formData.brand}
+                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+                    className={inputClass}
+                    placeholder="Brand Name"
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Base Price (₹) *</label>
+                  <input
+                    type="number"
+                    required
+                    step="0.01"
+                    min="0"
+                    value={formData.basePrice}
+                    onChange={(e) => setFormData({ ...formData, basePrice: e.target.value })}
+                    className={inputClass}
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
 
-          {/* Variants */}
-          <div className="mb-4">
-            <div className="flex justify-between items-center mb-2">
-              <label className="block text-sm font-semibold">Product Variants</label>
-              <Button type="button" onClick={addVariant} variant="outline" className="text-sm">
-                + Add Variant
-              </Button>
-            </div>
-            {formData.variants.map((variant, index) => (
-              <div key={index} className="grid grid-cols-5 gap-2 mb-2">
-                <input
-                  type="text"
-                  placeholder="Size (S/M/L/XL)"
-                  value={variant.size}
-                  onChange={(e) => updateVariant(index, 'size', e.target.value)}
-                  className="border rounded px-3 py-2"
+              <div className="mb-6">
+                <label className={labelClass}>Description</label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className={inputClass}
+                  rows="4"
+                  placeholder="Detailed product description..."
                 />
-                <input
-                  type="text"
-                  placeholder="Color"
-                  value={variant.color}
-                  onChange={(e) => updateVariant(index, 'color', e.target.value)}
-                  className="border rounded px-3 py-2"
-                />
-                <input
-                  type="number"
-                  step="0.01"
-                  placeholder="Price"
-                  value={variant.price}
-                  onChange={(e) => updateVariant(index, 'price', e.target.value)}
-                  className="border rounded px-3 py-2"
-                />
-                <input
-                  type="number"
-                  placeholder="Stock"
-                  value={variant.stock}
-                  onChange={(e) => updateVariant(index, 'stock', e.target.value)}
-                  className="border rounded px-3 py-2"
-                />
+              </div>
+
+              {/* Variants */}
+              <div className="mb-8 bg-background-subtle p-6 rounded-xl border border-gray-100">
+                <div className="flex justify-between items-center mb-4">
+                  <label className="text-xs font-bold text-text-primary uppercase tracking-wider">Product Variants</label>
+                  <button type="button" onClick={addVariant} className="text-primary-royal font-bold text-xs hover:underline flex items-center gap-1">
+                    <Plus size={14} /> Add Variant
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  {formData.variants.map((variant, index) => (
+                    <div key={index} className="grid grid-cols-12 gap-3 items-center">
+                      <div className="col-span-3">
+                        <input
+                          type="text"
+                          placeholder="Size"
+                          value={variant.size}
+                          onChange={(e) => updateVariant(index, 'size', e.target.value)}
+                          className={cn(inputClass, "bg-white py-2")}
+                        />
+                      </div>
+                      <div className="col-span-3">
+                        <input
+                          type="text"
+                          placeholder="Color"
+                          value={variant.color}
+                          onChange={(e) => updateVariant(index, 'color', e.target.value)}
+                          className={cn(inputClass, "bg-white py-2")}
+                        />
+                      </div>
+                      <div className="col-span-3">
+                        <input
+                          type="number"
+                          step="0.01"
+                          placeholder="Price"
+                          value={variant.price}
+                          onChange={(e) => updateVariant(index, 'price', e.target.value)}
+                          className={cn(inputClass, "bg-white py-2")}
+                        />
+                      </div>
+                      <div className="col-span-2">
+                        <input
+                          type="number"
+                          placeholder="Stock"
+                          value={variant.stock}
+                          onChange={(e) => updateVariant(index, 'stock', e.target.value)}
+                          className={cn(inputClass, "bg-white py-2")}
+                        />
+                      </div>
+                      <div className="col-span-1 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => removeVariant(index)}
+                          className="text-red-400 hover:text-red-600 p-2 hover:bg-red-50 rounded-full transition-colors"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Images */}
+              <div className="mb-8 p-6 border-2 border-dashed border-gray-200 rounded-xl hover:border-gray-300 transition-colors">
+                <div className="flex justify-between items-center mb-4">
+                  <label className="text-xs font-bold text-text-primary uppercase tracking-wider flex items-center gap-2">
+                    <ImageIcon size={16} /> Image URLs
+                  </label>
+                  <button type="button" onClick={addImageUrl} className="text-primary-royal font-bold text-xs hover:underline flex items-center gap-1">
+                    <Plus size={14} /> Add URL
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  {formData.imageUrls.map((url, index) => (
+                    <div key={index} className="flex gap-3">
+                      <input
+                        type="text"
+                        placeholder="https://images.unsplash.com/photo-..."
+                        value={url}
+                        onChange={(e) => updateImageUrl(index, e.target.value)}
+                        className={inputClass}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImageUrl(index)}
+                        className="text-red-400 hover:text-red-600 px-2"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
                 <button
                   type="button"
-                  onClick={() => removeVariant(index)}
-                  className="text-red-600 hover:text-red-800"
+                  className="px-6 py-3 rounded-lg font-bold text-text-secondary hover:bg-gray-100 transition-colors"
+                  onClick={() => {
+                    setShowForm(false);
+                    setEditingProduct(null);
+                    resetForm();
+                  }}
                 >
-                  Remove
+                  Cancel
                 </button>
+                <Button type="submit" variant="primary" className="shadow-lg">
+                  {editingProduct ? 'Save Changes' : 'Create Product'}
+                </Button>
               </div>
-            ))}
-          </div>
-
-          {/* Images */}
-          <div className="mb-4">
-            <div className="flex justify-between items-center mb-2">
-              <label className="block text-sm font-semibold">Image URLs</label>
-              <Button type="button" onClick={addImageUrl} variant="outline" className="text-sm">
-                + Add Image
-              </Button>
-            </div>
-            {formData.imageUrls.map((url, index) => (
-              <div key={index} className="flex gap-2 mb-2">
-                <input
-                  type="text"
-                  placeholder="https://example.com/image.jpg"
-                  value={url}
-                  onChange={(e) => updateImageUrl(index, e.target.value)}
-                  className="flex-1 border rounded px-3 py-2"
-                />
-                <button
-                  type="button"
-                  onClick={() => removeImageUrl(index)}
-                  className="text-red-600 hover:text-red-800 px-3"
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex gap-2">
-            <Button type="submit" variant="primary">
-              {editingProduct ? 'Update' : 'Create'} Product
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setShowForm(false);
-                setEditingProduct(null);
-                resetForm();
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      )}
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {loading ? (
-        <div className="text-center py-12">Loading products...</div>
+        <div className="flex justify-center py-20">
+          <div className="w-10 h-10 border-4 border-primary-royal border-t-transparent rounded-full animate-spin"></div>
+        </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+          {/* Toolbar */}
+          <div className="p-4 border-b border-gray-100 flex items-center gap-4 bg-gray-50/50">
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <input
+                type="text"
+                placeholder="Search products..."
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-royal/20 text-sm"
+              />
+            </div>
+            <button className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 hover:bg-white hover:shadow-sm transition-all">
+              <Filter size={16} /> Filters
+            </button>
+          </div>
+
+          <table className="w-full text-left">
             <thead>
-              <tr className="bg-primary-powder">
-                <th className="border px-4 py-3 text-left">ID</th>
-                <th className="border px-4 py-3 text-left">Name</th>
-                <th className="border px-4 py-3 text-left">Category</th>
-                <th className="border px-4 py-3 text-left">Brand</th>
-                <th className="border px-4 py-3 text-left">Price</th>
-                <th className="border px-4 py-3 text-left">Variants</th>
-                <th className="border px-4 py-3 text-left">Actions</th>
+              <tr className="bg-gray-50/80 border-b border-gray-100 text-text-secondary text-xs uppercase tracking-wider">
+                <th className="px-6 py-4 font-bold">Product</th>
+                <th className="px-6 py-4 font-bold">Category</th>
+                <th className="px-6 py-4 font-bold">Brand</th>
+                <th className="px-6 py-4 font-bold">Price</th>
+                <th className="px-6 py-4 font-bold">Variants</th>
+                <th className="px-6 py-4 font-bold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-gray-50">
               {products.map((product) => (
-                <tr key={product.productId} className="hover:bg-gray-50">
-                  <td className="border px-4 py-3">{product.productId}</td>
-                  <td className="border px-4 py-3 font-semibold">{product.name}</td>
-                  <td className="border px-4 py-3">{product.category?.name || '-'}</td>
-                  <td className="border px-4 py-3">{product.brand || '-'}</td>
-                  <td className="border px-4 py-3">₹{product.basePrice?.toFixed(2) || '0.00'}</td>
-                  <td className="border px-4 py-3">{product.variants?.length || 0}</td>
-                  <td className="border px-4 py-3">
-                    <div className="flex gap-2">
+                <tr key={product.productId} className="hover:bg-gray-50/80 transition-colors group">
+                  <td className="px-6 py-4">
+                    <div className="font-bold text-text-primary">{product.name}</div>
+                    <div className="text-xs text-text-muted font-mono mt-0.5 opacity-60">#{product.productId}...</div>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-text-secondary">
+                    <span className="bg-gray-100 px-2 py-1 rounded text-xs font-semibold">{product.category?.name || '-'}</span>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-text-secondary font-medium">{product.brand || '-'}</td>
+                  <td className="px-6 py-4 font-bold text-text-primary">₹{product.basePrice?.toFixed(2) || '0.00'}</td>
+                  <td className="px-6 py-4">
+                    <span className="bg-blue-50 text-blue-600 py-1 px-3 rounded-full text-xs font-bold border border-blue-100">
+                      {product.variants?.length || 0} variants
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => handleEdit(product)}
-                        className="text-blue-600 hover:text-blue-800 font-semibold"
+                        className="p-2 text-primary-royal hover:bg-primary-light/10 rounded-lg transition-colors"
+                        title="Edit"
                       >
-                        Edit
+                        <Edit size={18} />
                       </button>
                       <button
                         onClick={() => handleDelete(product.productId)}
-                        className="text-red-600 hover:text-red-800 font-semibold"
+                        className="p-2 text-accent-red hover:bg-red-50 rounded-lg transition-colors"
+                        title="Delete"
                       >
-                        Delete
+                        <Trash2 size={18} />
                       </button>
                     </div>
                   </td>
@@ -405,7 +463,9 @@ const ProductManagement = () => {
             </tbody>
           </table>
           {products.length === 0 && (
-            <div className="text-center py-12 text-gray-500">No products found</div>
+            <div className="py-20 text-center">
+              <p className="text-text-muted">No products found. Start by adding one.</p>
+            </div>
           )}
         </div>
       )}

@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchProducts, fetchCategories } from '../store/slices/productSlice';
 import ProductCard from '../components/ProductCard';
+import { motion } from 'framer-motion';
+import { Filter, ChevronDown, Check } from 'lucide-react';
+import { cn } from '../utils/cn';
 
 const Shop = () => {
   const dispatch = useDispatch();
@@ -14,6 +17,8 @@ const Shop = () => {
     sortDir: 'DESC',
     page: 0,
   });
+
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     dispatch(fetchCategories());
@@ -37,106 +42,147 @@ const Shop = () => {
   };
 
   return (
-    <div className="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex flex-col md:flex-row gap-8">
-        {/* Filters Sidebar */}
-        <div className="w-full md:w-64">
-          <h3 className="text-xl font-bold mb-4">Filters</h3>
-          
-          <div className="mb-6">
-            <label className="block text-sm font-semibold mb-2">Category</label>
-            <select
-              value={filters.categoryId || ''}
-              onChange={(e) => handleFilterChange('categoryId', e.target.value || null)}
-              className="w-full border rounded px-3 py-2"
-            >
-              <option value="">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat.categoryId} value={cat.categoryId}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
+    <div className="min-h-screen bg-background-default pt-24 pb-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Header */}
+        <div className="flex flex-col md:flex-row justify-between items-end mb-10 pb-6 border-b border-gray-100">
+          <div>
+            <h1 className="text-4xl font-black text-text-primary mb-2 font-display">THE COLLECTION</h1>
+            <p className="text-text-secondary">Discover our latest arrivals and timeless essentials.</p>
           </div>
 
-          <div className="mb-6">
-            <label className="block text-sm font-semibold mb-2">Price Range</label>
-            <div className="flex gap-2">
-              <input
-                type="number"
-                placeholder="Min"
-                value={filters.minPrice}
-                onChange={(e) => handleFilterChange('minPrice', e.target.value)}
-                className="w-full border rounded px-3 py-2"
-              />
-              <input
-                type="number"
-                placeholder="Max"
-                value={filters.maxPrice}
-                onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
-                className="w-full border rounded px-3 py-2"
-              />
+          <div className="flex items-center gap-4 mt-4 md:mt-0">
+            <button
+              className="md:hidden flex items-center gap-2 px-4 py-2 border rounded-lg bg-white"
+              onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+            >
+              <Filter size={16} /> Filters
+            </button>
+
+            <div className="relative group">
+              <select
+                className="appearance-none bg-white border border-gray-200 rounded-lg px-4 py-3 pr-10 text-sm font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-royal/20"
+                value={`${filters.sortBy}-${filters.sortDir}`}
+                onChange={(e) => {
+                  const [sortBy, sortDir] = e.target.value.split('-');
+                  handleFilterChange('sortBy', sortBy);
+                  handleFilterChange('sortDir', sortDir);
+                }}
+              >
+                <option value="createdAt-DESC">Newest First</option>
+                <option value="basePrice-ASC">Price: Low to High</option>
+                <option value="basePrice-DESC">Price: High to Low</option>
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none w-4 h-4" />
             </div>
-          </div>
-
-          <div className="mb-6">
-            <label className="block text-sm font-semibold mb-2">Sort By</label>
-            <select
-              value={`${filters.sortBy}-${filters.sortDir}`}
-              onChange={(e) => {
-                const [sortBy, sortDir] = e.target.value.split('-');
-                handleFilterChange('sortBy', sortBy);
-                handleFilterChange('sortDir', sortDir);
-              }}
-              className="w-full border rounded px-3 py-2"
-            >
-              <option value="createdAt-DESC">Newest</option>
-              <option value="basePrice-ASC">Price: Low to High</option>
-              <option value="basePrice-DESC">Price: High to Low</option>
-            </select>
           </div>
         </div>
 
-        {/* Products Grid */}
-        <div className="flex-1">
-          {loading ? (
-            <div className="text-center py-12">Loading...</div>
-          ) : (
-            <>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
-                {products && products.length > 0 ? (
-                  products.map((product) => (
-                    <ProductCard key={product.productId} product={product} />
-                  ))
-                ) : (
-                  <div className="col-span-4 text-center py-8 text-gray-500">No products found</div>
-                )}
+        <div className="flex flex-col md:flex-row gap-12">
+          {/* Filters Sidebar */}
+          <div className={cn(
+            "w-full md:w-64 flex-shrink-0 space-y-8",
+            mobileFiltersOpen ? "block" : "hidden md:block" // Toggle on mobile
+          )}>
+            {/* Categories */}
+            <div>
+              <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-text-primary">Categories</h3>
+              <div className="space-y-2">
+                <button
+                  onClick={() => handleFilterChange('categoryId', null)}
+                  className={cn(
+                    "block w-full text-left px-3 py-2 rounded-md transition-colors text-sm",
+                    !filters.categoryId ? "bg-primary-royal text-white font-bold shadow-md" : "text-text-secondary hover:bg-gray-100"
+                  )}
+                >
+                  All Categories
+                </button>
+                {categories.map((cat) => (
+                  <button
+                    key={cat.categoryId}
+                    onClick={() => handleFilterChange('categoryId', cat.categoryId)}
+                    className={cn(
+                      "block w-full text-left px-3 py-2 rounded-md transition-colors text-sm",
+                      filters.categoryId == cat.categoryId ? "bg-primary-royal text-white font-bold shadow-md" : "text-text-secondary hover:bg-gray-100"
+                    )}
+                  >
+                    {cat.name}
+                  </button>
+                ))}
               </div>
+            </div>
 
-              {/* Pagination */}
-              {pagination.totalPages > 1 && (
-                <div className="flex justify-center gap-2">
-                  <button
-                    onClick={() => setFilters({ ...filters, page: filters.page - 1 })}
-                    disabled={filters.page === 0}
-                    className="px-4 py-2 border rounded disabled:opacity-50"
-                  >
-                    Previous
-                  </button>
-                  <span className="px-4 py-2">
-                    Page {filters.page + 1} of {pagination.totalPages}
-                  </span>
-                  <button
-                    onClick={() => setFilters({ ...filters, page: filters.page + 1 })}
-                    disabled={filters.page >= pagination.totalPages - 1}
-                    className="px-4 py-2 border rounded disabled:opacity-50"
-                  >
-                    Next
-                  </button>
+            {/* Price Range */}
+            <div>
+              <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-text-primary">Price Range</h3>
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  placeholder="Min"
+                  value={filters.minPrice}
+                  onChange={(e) => handleFilterChange('minPrice', e.target.value)}
+                  className="w-full bg-white border border-gray-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary-royal"
+                />
+                <input
+                  type="number"
+                  placeholder="Max"
+                  value={filters.maxPrice}
+                  onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
+                  className="w-full bg-white border border-gray-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary-royal"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Products Grid */}
+          <div className="flex-1">
+            {loading ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+                  <div key={i} className="animate-pulse bg-gray-100 rounded-2xl aspect-[3/4]"></div>
+                ))}
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-x-6 gap-y-10 mb-12">
+                  {products && products.length > 0 ? (
+                    products.map((product) => (
+                      <ProductCard key={product.productId} product={product} />
+                    ))
+                  ) : (
+                    <div className="col-span-full py-20 text-center">
+                      <h3 className="text-xl font-bold text-text-secondary">No products found</h3>
+                      <p className="text-text-muted mt-2">Try adjusting your filters</p>
+                    </div>
+                  )}
                 </div>
-              )}
-            </>
-          )}
+
+                {/* Pagination */}
+                {pagination.totalPages > 1 && (
+                  <div className="flex justify-center gap-2">
+                    <button
+                      onClick={() => setFilters({ ...filters, page: filters.page - 1 })}
+                      disabled={filters.page === 0}
+                      className="px-6 py-3 border border-gray-200 rounded-lg text-sm font-bold hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                    >
+                      Previous
+                    </button>
+                    <span className="px-6 py-3 bg-primary-royal text-white rounded-lg font-bold shadow-md">
+                      {filters.page + 1}
+                    </span>
+                    <button
+                      onClick={() => setFilters({ ...filters, page: filters.page + 1 })}
+                      disabled={filters.page >= pagination.totalPages - 1}
+                      className="px-6 py-3 border border-gray-200 rounded-lg text-sm font-bold hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

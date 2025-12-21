@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import { productService } from '../../services/productService';
 import Button from '../Button';
+import { Edit, Trash2, Plus, X, Layers } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const CategoryManagement = () => {
   const [categories, setCategories] = useState([]);
@@ -33,12 +35,15 @@ const CategoryManagement = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const payload = {
+        ...formData,
+        parentId: formData.parentId ? parseInt(formData.parentId) : null
+      };
+
       if (editingCategory) {
-        await adminService.updateCategory(editingCategory.categoryId, formData);
-        alert('Category updated successfully!');
+        await adminService.updateCategory(editingCategory.categoryId, payload);
       } else {
-        await adminService.createCategory(formData);
-        alert('Category created successfully!');
+        await adminService.createCategory(payload);
       }
       setShowForm(false);
       setEditingCategory(null);
@@ -54,7 +59,7 @@ const CategoryManagement = () => {
     setFormData({
       name: category.name,
       description: category.description || '',
-      parentId: category.parent?.categoryId || null,
+      parentId: category.parent?.categoryId || '',
     });
     setShowForm(true);
   };
@@ -65,131 +70,157 @@ const CategoryManagement = () => {
     }
     try {
       await adminService.deleteCategory(categoryId);
-      alert('Category deleted successfully!');
       fetchCategories();
     } catch (error) {
       alert('Error: ' + (error.response?.data || error.message));
     }
   };
 
+  const inputClass = "w-full bg-background-subtle border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary-royal/20 focus:border-primary-royal transition-all text-sm";
+  const labelClass = "block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2";
+
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">Category Management</h2>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h2 className="text-2xl font-black text-text-primary font-display">Categories</h2>
+          <p className="text-text-secondary">Organize products into categories</p>
+        </div>
         <Button
           onClick={() => {
             setShowForm(!showForm);
             setEditingCategory(null);
             setFormData({ name: '', description: '', parentId: null });
           }}
-          variant="primary"
+          className="shadow-glow"
+          icon={showForm ? X : Plus}
         >
-          {showForm ? 'Cancel' : '+ Add Category'}
+          {showForm ? 'Cancel' : 'Add Category'}
         </Button>
       </div>
 
-      {showForm && (
-        <form onSubmit={handleSubmit} className="mb-6 p-4 bg-background-bone rounded-lg">
-          <h3 className="text-xl font-semibold mb-4">
-            {editingCategory ? 'Edit Category' : 'Create New Category'}
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-semibold mb-2">Category Name *</label>
-              <input
-                type="text"
-                required
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full border rounded px-3 py-2"
-                placeholder="e.g., Shirts, Pants"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-2">Parent Category</label>
-              <select
-                value={formData.parentId || ''}
-                onChange={(e) => setFormData({ ...formData, parentId: e.target.value ? parseInt(e.target.value) : null })}
-                className="w-full border rounded px-3 py-2"
-              >
-                <option value="">None (Top Level)</option>
-                {categories
-                  .filter(cat => !editingCategory || cat.categoryId !== editingCategory.categoryId)
-                  .map((cat) => (
-                    <option key={cat.categoryId} value={cat.categoryId}>
-                      {cat.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
-          </div>
-          <div className="mt-4">
-            <label className="block text-sm font-semibold mb-2">Description</label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full border rounded px-3 py-2"
-              rows="3"
-              placeholder="Category description..."
-            />
-          </div>
-          <div className="mt-4 flex gap-2">
-            <Button type="submit" variant="primary">
-              {editingCategory ? 'Update' : 'Create'} Category
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setShowForm(false);
-                setEditingCategory(null);
-                setFormData({ name: '', description: '', parentId: null });
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      )}
+      <AnimatePresence>
+        {showForm && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <form onSubmit={handleSubmit} className="mb-8 p-8 bg-white border border-gray-100 shadow-soft rounded-2xl">
+              <h3 className="text-xl font-bold mb-8 text-text-primary border-b border-gray-100 pb-4">
+                {editingCategory ? 'Edit Category' : 'New Category'}
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                  <label className={labelClass}>Category Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className={inputClass}
+                    placeholder="e.g., Summer Collection"
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Parent Category</label>
+                  <select
+                    value={formData.parentId || ''}
+                    onChange={(e) => setFormData({ ...formData, parentId: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="">None (Top Level)</option>
+                    {categories
+                      .filter(cat => !editingCategory || cat.categoryId !== editingCategory.categoryId)
+                      .map((cat) => (
+                        <option key={cat.categoryId} value={cat.categoryId}>
+                          {cat.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+              <div className="mb-6">
+                <label className={labelClass}>Description</label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className={inputClass}
+                  rows="3"
+                  placeholder="Category description..."
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
+                <button
+                  type="button"
+                  className="px-6 py-3 rounded-lg font-bold text-text-secondary hover:bg-gray-100 transition-colors"
+                  onClick={() => {
+                    setShowForm(false);
+                    setEditingCategory(null);
+                    setFormData({ name: '', description: '', parentId: null });
+                  }}
+                >
+                  Cancel
+                </button>
+                <Button type="submit" variant="primary" className="shadow-lg">
+                  {editingCategory ? 'Save Changes' : 'Create Category'}
+                </Button>
+              </div>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {loading ? (
-        <div className="text-center py-12">Loading categories...</div>
+        <div className="flex justify-center py-20">
+          <div className="w-10 h-10 border-4 border-primary-royal border-t-transparent rounded-full animate-spin"></div>
+        </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+          <table className="w-full text-left">
             <thead>
-              <tr className="bg-primary-powder">
-                <th className="border px-4 py-3 text-left">ID</th>
-                <th className="border px-4 py-3 text-left">Name</th>
-                <th className="border px-4 py-3 text-left">Description</th>
-                <th className="border px-4 py-3 text-left">Parent</th>
-                <th className="border px-4 py-3 text-left">Actions</th>
+              <tr className="bg-gray-50/80 border-b border-gray-100 text-text-secondary text-xs uppercase tracking-wider">
+                <th className="px-6 py-4 font-bold">Category</th>
+                <th className="px-6 py-4 font-bold">Description</th>
+                <th className="px-6 py-4 font-bold">Parent</th>
+                <th className="px-6 py-4 font-bold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-gray-50">
               {categories.map((category) => (
-                <tr key={category.categoryId} className="hover:bg-gray-50">
-                  <td className="border px-4 py-3">{category.categoryId}</td>
-                  <td className="border px-4 py-3 font-semibold">{category.name}</td>
-                  <td className="border px-4 py-3 text-gray-600">
+                <tr key={category.categoryId} className="hover:bg-gray-50/80 transition-colors group">
+                  <td className="px-6 py-4">
+                    <div className="font-bold text-text-primary">{category.name}</div>
+                    <div className="text-xs text-text-muted font-mono mt-0.5 opacity-60">ID: {category.categoryId}</div>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-text-secondary max-w-xs truncate">
                     {category.description || '-'}
                   </td>
-                  <td className="border px-4 py-3">
-                    {category.parent?.name || '-'}
+                  <td className="px-6 py-4 text-sm text-text-primary">
+                    {category.parent ? (
+                      <span className="bg-primary-light/20 text-primary-dark px-2 py-1 rounded-full text-xs font-semibold">
+                        {category.parent.name}
+                      </span>
+                    ) : (
+                      <span className="text-text-muted italic text-xs">Top Level</span>
+                    )}
                   </td>
-                  <td className="border px-4 py-3">
-                    <div className="flex gap-2">
+                  <td className="px-6 py-4 text-right">
+                    <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => handleEdit(category)}
-                        className="text-blue-600 hover:text-blue-800 font-semibold"
+                        className="p-2 text-primary-royal hover:bg-primary-light/10 rounded-lg transition-colors"
                       >
-                        Edit
+                        <Edit size={18} />
                       </button>
                       <button
                         onClick={() => handleDelete(category.categoryId)}
-                        className="text-red-600 hover:text-red-800 font-semibold"
+                        className="p-2 text-accent-red hover:bg-red-50 rounded-lg transition-colors"
                       >
-                        Delete
+                        <Trash2 size={18} />
                       </button>
                     </div>
                   </td>
@@ -198,7 +229,12 @@ const CategoryManagement = () => {
             </tbody>
           </table>
           {categories.length === 0 && (
-            <div className="text-center py-12 text-gray-500">No categories found</div>
+            <div className="py-20 text-center flex flex-col items-center">
+              <div className="bg-gray-100 rounded-full p-4 mb-4 text-gray-400">
+                <Layers size={32} />
+              </div>
+              <p className="text-text-muted">No categories found. Create one to get started.</p>
+            </div>
           )}
         </div>
       )}
