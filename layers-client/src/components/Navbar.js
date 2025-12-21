@@ -36,6 +36,18 @@ const Navbar = () => {
     setIsMobileMenuOpen(false);
   }, [location]);
 
+  // Prevent body scroll when menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMobileMenuOpen]);
+
   const handleLogout = () => {
     dispatch(logout());
   };
@@ -53,7 +65,7 @@ const Navbar = () => {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b',
+        'fixed top-0 left-0 right-0 z-40 transition-all duration-500 border-b',
         'glass border-primary/20 py-4 shadow-soft'
       )}
     >
@@ -170,7 +182,8 @@ const Navbar = () => {
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden z-50 text-primary p-2"
+            className="md:hidden z-[120] relative text-primary p-2"
+            aria-label="Toggle menu"
           >
             {isMobileMenuOpen ? (
               <X size={28} className="text-primary" />
@@ -182,7 +195,7 @@ const Navbar = () => {
       </div>
 
       {/* Mobile Menu Overlay */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {isMobileMenuOpen && (
           <>
             {/* Backdrop */}
@@ -191,7 +204,7 @@ const Navbar = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-md z-40 md:hidden"
+              className="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] md:hidden"
             />
             
             {/* Menu Panel - Full Screen on Mobile */}
@@ -199,8 +212,9 @@ const Navbar = () => {
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 h-full w-full sm:w-96 bg-white z-50 md:hidden shadow-2xl flex flex-col overflow-hidden"
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+              className="fixed top-0 right-0 h-screen w-full sm:w-96 bg-white z-[110] md:hidden shadow-2xl flex flex-col overflow-hidden"
+              style={{ willChange: 'transform' }}
             >
               {/* Header with Logo */}
               <div className="flex items-center justify-between p-5 border-b-2 border-primary/10 bg-gradient-to-r from-primary/5 to-transparent">
