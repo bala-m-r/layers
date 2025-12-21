@@ -1,44 +1,42 @@
-import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { LayoutDashboard, Package, Users, CreditCard, LogOut, Menu, X, Home } from 'lucide-react';
-import { isAdmin } from '../utils/roleUtils';
-import CategoryManagement from '../components/admin/CategoryManagement';
-import ProductManagement from '../components/admin/ProductManagement';
-import UserManagement from '../components/admin/UserManagement';
-import PaymentManagement from '../components/admin/PaymentManagement';
-import CouponManagement from '../components/admin/CouponManagement';
-import BannerManagement from '../components/admin/BannerManagement';
-import { cn } from '../utils/cn';
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  LayoutDashboard,
+  Package,
+  Users,
+  CreditCard,
+  LogOut,
+  Menu,
+  X,
+  Home,
+} from "lucide-react";
+import { isAdmin } from "../utils/roleUtils";
+import CategoryManagement from "../components/admin/CategoryManagement";
+import ProductManagement from "../components/admin/ProductManagement";
+import UserManagement from "../components/admin/UserManagement";
+import PaymentManagement from "../components/admin/PaymentManagement";
+import CouponManagement from "../components/admin/CouponManagement";
+import BannerManagement from "../components/admin/BannerManagement";
+import { cn } from "../utils/cn";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useSelector((state) => state.auth);
-  const [activeTab, setActiveTab] = useState('categories');
+  const [activeTab, setActiveTab] = useState("categories");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   React.useEffect(() => {
     if (!isAuthenticated) {
-      navigate('/login');
+      navigate("/login");
       return;
     }
     if (!isAdmin(user?.roles)) {
-      navigate('/');
-      alert('Access denied. Admin privileges required.');
+      navigate("/");
+      alert("Access denied. Admin privileges required.");
     }
   }, [isAuthenticated, user, navigate]);
-
-  if (!isAuthenticated || !isAdmin(user?.roles)) return null;
-
-  const menuItems = [
-    { id: 'categories', label: 'Categories', icon: LayoutDashboard },
-    { id: 'products', label: 'Products', icon: Package },
-    { id: 'users', label: 'Users', icon: Users },
-    { id: 'payments', label: 'Payments', icon: CreditCard },
-    { id: 'coupons', label: 'Coupons', icon: CreditCard },
-    { id: 'banners', label: 'Banners', icon: LayoutDashboard },
-  ];
 
   // Mobile-first: sidebar closed on mobile by default
   React.useEffect(() => {
@@ -50,25 +48,37 @@ const AdminDashboard = () => {
       }
     };
     handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  if (!isAuthenticated || !isAdmin(user?.roles)) return null;
+
+  const menuItems = [
+    { id: "categories", label: "Categories", icon: LayoutDashboard },
+    { id: "products", label: "Products", icon: Package },
+    { id: "users", label: "Users", icon: Users },
+    { id: "payments", label: "Payments", icon: CreditCard },
+    { id: "coupons", label: "Coupons", icon: CreditCard },
+    { id: "banners", label: "Banners", icon: LayoutDashboard },
+  ];
 
   return (
     <div className="min-h-screen bg-white flex flex-col md:flex-row">
       {/* Sidebar */}
       <motion.aside
-        initial={{ x: '-100%' }}
-        animate={{ x: isSidebarOpen ? 0 : '-100%' }}
-        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+        initial={{ x: "-100%" }}
+        animate={{ x: isSidebarOpen ? 0 : "-100%" }}
+        transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className={cn(
           "bg-gradient-primary text-white h-screen fixed md:relative left-0 top-0 z-50 md:z-40 w-64 md:w-64 overflow-y-auto shadow-xl",
           !isSidebarOpen && "hidden md:block"
-        )}
-      >
+        )}>
         <div className="p-4 md:p-6">
-          <h1 className="text-2xl md:text-3xl font-black mb-1 tracking-tighter text-white">LAYERS</h1>
-          <p className="text-white/80 text-xs font-bold tracking-widest uppercase">Admin Panel</p>
+          <h1 className="text-2xl md:text-3xl font-black mb-1 tracking-tighter text-white">
+            LAYERS
+          </h1>
+          {/* <p className="text-white/80 text-xs font-bold tracking-widest uppercase">Admin Panel</p> */}
         </div>
 
         <nav className="mt-4 md:mt-6 px-2 md:px-4 space-y-2">
@@ -88,9 +98,11 @@ const AdminDashboard = () => {
                   activeTab === item.id
                     ? "bg-white text-primary font-bold shadow-lg"
                     : "text-white/90 hover:bg-white/20 hover:text-white"
-                )}
-              >
-                <Icon size={18} className="flex-shrink-0" />
+                )}>
+                <Icon
+                  size={18}
+                  className="flex-shrink-0"
+                />
                 <span className="truncate">{item.label}</span>
               </button>
             );
@@ -99,10 +111,12 @@ const AdminDashboard = () => {
 
         <div className="absolute bottom-4 md:bottom-8 left-0 w-full px-2 md:px-4">
           <button
-            onClick={() => navigate('/')}
-            className="flex items-center gap-3 w-full px-3 md:px-4 py-2.5 md:py-3 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-all"
-          >
-            <Home size={18} className="flex-shrink-0" />
+            onClick={() => navigate("/")}
+            className="flex items-center gap-3 w-full px-3 md:px-4 py-2.5 md:py-3 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-all">
+            <Home
+              size={18}
+              className="flex-shrink-0"
+            />
             <span className="text-sm md:text-base">Back to Store</span>
           </button>
         </div>
@@ -123,14 +137,15 @@ const AdminDashboard = () => {
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className="p-2 hover:bg-primary/10 rounded-lg text-primary transition-colors"
-            aria-label="Toggle menu"
-          >
+            aria-label="Toggle menu">
             {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
 
           <div className="flex items-center gap-2 md:gap-4">
             <div className="text-right hidden sm:block">
-              <p className="font-bold text-primary text-sm md:text-base">{user?.username}</p>
+              <p className="font-bold text-primary text-sm md:text-base">
+                {user?.username}
+              </p>
               <p className="text-xs text-text-secondary">Administrator</p>
             </div>
             <div className="w-8 h-8 md:w-10 md:h-10 bg-gradient-primary text-white rounded-full flex items-center justify-center font-bold text-sm md:text-base">
@@ -146,14 +161,13 @@ const AdminDashboard = () => {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3 }}
-            className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-sm border border-primary/10 min-h-[calc(100vh-120px)] md:min-h-[calc(100vh-140px)]"
-          >
-            {activeTab === 'categories' && <CategoryManagement />}
-            {activeTab === 'products' && <ProductManagement />}
-            {activeTab === 'users' && <UserManagement />}
-            {activeTab === 'payments' && <PaymentManagement />}
-            {activeTab === 'coupons' && <CouponManagement />}
-            {activeTab === 'banners' && <BannerManagement />}
+            className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-6 lg:p-8 shadow-sm border border-primary/10 min-h-[calc(100vh-120px)] md:min-h-[calc(100vh-140px)]">
+            {activeTab === "categories" && <CategoryManagement />}
+            {activeTab === "products" && <ProductManagement />}
+            {activeTab === "users" && <UserManagement />}
+            {activeTab === "payments" && <PaymentManagement />}
+            {activeTab === "coupons" && <CouponManagement />}
+            {activeTab === "banners" && <BannerManagement />}
           </motion.div>
         </main>
       </div>
@@ -162,4 +176,3 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
-
