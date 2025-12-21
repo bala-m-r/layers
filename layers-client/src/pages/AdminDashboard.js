@@ -8,6 +8,8 @@ import CategoryManagement from '../components/admin/CategoryManagement';
 import ProductManagement from '../components/admin/ProductManagement';
 import UserManagement from '../components/admin/UserManagement';
 import PaymentManagement from '../components/admin/PaymentManagement';
+import CouponManagement from '../components/admin/CouponManagement';
+import BannerManagement from '../components/admin/BannerManagement';
 import { cn } from '../utils/cn';
 
 const AdminDashboard = () => {
@@ -34,6 +36,8 @@ const AdminDashboard = () => {
     { id: 'products', label: 'Products', icon: Package },
     { id: 'users', label: 'Users', icon: Users },
     { id: 'payments', label: 'Payments', icon: CreditCard },
+    { id: 'coupons', label: 'Coupons', icon: CreditCard },
+    { id: 'banners', label: 'Banners', icon: LayoutDashboard },
   ];
 
   return (
@@ -119,6 +123,8 @@ const AdminDashboard = () => {
             {activeTab === 'products' && <ProductManagement />}
             {activeTab === 'users' && <UserManagement />}
             {activeTab === 'payments' && <PaymentManagement />}
+            {activeTab === 'coupons' && <CouponManagement />}
+            {activeTab === 'banners' && <BannerManagement />}
           </motion.div>
         </main>
       </div>

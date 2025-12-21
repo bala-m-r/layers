@@ -49,126 +49,135 @@ const Navbar = () => {
 
   return (
     <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b',
-        // isScrolled
-          // ? 
-          'bg-white/90 backdrop-blur-xl border-gray-100 py-3 shadow-soft'
-          // : 'bg-transparent border-transparent py-6'
+        'fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b',
+        'glass border-primary/20 py-4 shadow-soft'
       )}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
           {/* Logo */}
           <Link to="/" className="z-50 group relative">
-            <span className={cn(
-              "text-3xl font-black tracking-tighter transition-colors duration-300 font-display",
-              isScrolled || isMobileMenuOpen ? "text-text-primary" : "text-text-primary md:text-white"
-            )}>
+            <motion.span
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="text-3xl font-black tracking-tighter transition-all duration-300 font-display text-gradient"
+            >
               LAYERS
-              <span className="text-accent-red font-bold text-4xl leading-3 inline-block transform translate-y-1 group-hover:animate-bounce">.</span>
-            </span>
+              <motion.span
+                animate={{ rotate: [0, 10, -10, 0] }}
+                transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+                className="text-primary font-bold text-4xl leading-3 inline-block transform translate-y-1"
+              >
+                .
+              </motion.span>
+            </motion.span>
           </Link>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center space-x-10">
-            {navLinks.map((link) => (
-              <Link
+            {navLinks.map((link, idx) => (
+              <motion.div
                 key={link.path}
-                to={link.path}
-                className={cn(
-                  "relative font-medium text-sm uppercase tracking-widest transition-colors duration-200 group py-2",
-                  isScrolled ? "text-text-secondary hover:text-primary-royal" : "text-white/80 hover:text-white"
-                )}
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.1 + 0.2 }}
               >
-                {link.name}
-                <span className={cn(
-                  "absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full ease-out",
-                  isScrolled ? "bg-primary-royal" : "bg-white"
-                )} />
-              </Link>
+                <Link
+                  to={link.path}
+                  className="relative font-bold text-sm uppercase tracking-widest transition-all duration-300 group py-2 text-primary hover:text-primary-dark"
+                >
+                  {link.name}
+                  <motion.span
+                    className="absolute bottom-0 left-0 h-0.5 bg-primary"
+                    initial={{ width: 0 }}
+                    whileHover={{ width: '100%' }}
+                    transition={{ duration: 0.3 }}
+                  />
+                </Link>
+              </motion.div>
             ))}
           </div>
 
           {/* Icons & Actions */}
           <div className="hidden md:flex items-center space-x-6">
-            <button className={cn(
-              "transition-colors duration-200 hover:scale-110 transform active:scale-95",
-              isScrolled ? "text-text-primary hover:text-primary-royal" : "text-white hover:text-white/80"
-            )}>
-              <Search size={22} strokeWidth={2} />
-            </button>
-
-            <Link
-              to="/cart"
-              className={cn(
-                "relative transition-colors duration-200 hover:scale-110 transform active:scale-95",
-                isScrolled ? "text-text-primary hover:text-primary-royal" : "text-white hover:text-white/80"
-              )}
+            <motion.button
+              whileHover={{ scale: 1.2, rotate: 15 }}
+              whileTap={{ scale: 0.9 }}
+              className="text-primary hover:text-primary-dark transition-colors duration-300"
             >
-              <ShoppingCart size={22} strokeWidth={2} />
-              <AnimatePresence>
-                {cartItemCount > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    className="absolute -top-2 -right-2 bg-accent-red text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md ring-2 ring-white"
-                  >
-                    {cartItemCount}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </Link>
+              <Search size={22} strokeWidth={2.5} />
+            </motion.button>
+
+            <motion.div
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Link
+                to="/cart"
+                className="relative text-primary hover:text-primary-dark transition-colors duration-300"
+              >
+                <ShoppingCart size={22} strokeWidth={2.5} />
+                <AnimatePresence>
+                  {cartItemCount > 0 && (
+                    <motion.span
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      exit={{ scale: 0, rotate: 180 }}
+                      className="absolute -top-2 -right-2 bg-accent-red text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-glow ring-2 ring-white animate-pulse-glow"
+                    >
+                      {cartItemCount}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </Link>
+            </motion.div>
 
             {isAuthenticated ? (
-              <div className={cn(
-                "flex items-center space-x-4 border-l pl-6 transition-colors duration-300",
-                isScrolled ? "border-gray-200" : "border-white/20"
-              )}>
-                <span className={cn(
-                  "font-medium text-sm tracking-wide hidden lg:block",
-                  isScrolled ? "text-text-primary" : "text-white"
-                )}>
+              <div className="flex items-center space-x-4 border-l border-primary/20 pl-6">
+                <span className="font-bold text-sm tracking-wide hidden lg:block text-primary">
                   Hi, {user?.username}
                 </span>
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.1, rotate: 15 }}
+                  whileTap={{ scale: 0.9 }}
                   onClick={handleLogout}
-                  className="text-text-muted hover:text-accent-red transition-colors duration-300"
+                  className="text-primary hover:text-accent-red transition-colors duration-300"
                   title="Logout"
                 >
                   <LogOut size={20} />
-                </button>
+                </motion.button>
               </div>
             ) : (
-              <Link
-                to="/login"
-                className={cn(
-                  "px-6 py-2.5 rounded-full font-bold text-xs tracking-wider uppercase transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0",
-                  isScrolled
-                    ? "bg-primary-royal text-white hover:bg-primary-dark shadow-primary-royal/20"
-                    : "bg-white text-primary-royal hover:bg-white/90 shadow-black/10"
-                )}
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
               >
-                Sign In
-              </Link>
+                <Link
+                  to="/login"
+                  className="px-6 py-2.5 rounded-full font-bold text-xs tracking-wider uppercase bg-gradient-primary text-white shadow-glow hover:shadow-glow-lg transition-all duration-300 genz-button"
+                >
+                  Sign In
+                </Link>
+              </motion.div>
             )}
           </div>
 
           {/* Mobile Toggle */}
-          <button
+          <motion.button
+            whileTap={{ scale: 0.9 }}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden z-50 text-current p-2"
+            className="md:hidden z-50 text-primary p-2"
           >
             {isMobileMenuOpen ? (
-              <X size={28} className="text-text-primary" />
+              <X size={28} className="text-primary" />
             ) : (
-              <Menu size={28} className={isScrolled ? "text-text-primary" : "text-white"} />
+              <Menu size={28} className="text-primary" />
             )}
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -185,13 +194,20 @@ const Navbar = () => {
             {navLinks.map((link, idx) => (
               <motion.div
                 key={link.path}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + idx * 0.1 }}
+                initial={{ opacity: 0, y: 30, scale: 0.8 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ 
+                  delay: 0.1 + idx * 0.1,
+                  type: "spring",
+                  stiffness: 200,
+                  damping: 20
+                }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
               >
                 <Link
                   to={link.path}
-                  className="text-4xl font-black text-text-primary hover:text-primary-royal transition-colors font-display tracking-tight"
+                  className="text-4xl font-black text-gradient hover:text-primary-dark transition-all duration-300 font-display tracking-tight"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {link.name}
@@ -200,27 +216,45 @@ const Navbar = () => {
             ))}
 
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
               className="flex gap-6 mt-12"
             >
-              <Link to="/cart" onClick={() => setIsMobileMenuOpen(false)} className="relative p-4 bg-background-subtle rounded-full hover:bg-primary-light/50 transition-colors">
-                <ShoppingCart size={28} className="text-text-primary" />
-                {cartItemCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-accent-red text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center ring-2 ring-white">
-                    {cartItemCount}
-                  </span>
-                )}
-              </Link>
-              {!isAuthenticated && (
-                <Link
-                  to="/login"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-10 py-4 bg-primary-royal text-white text-lg rounded-full font-bold shadow-soft hover:scale-105 transition-transform"
+              <motion.div
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+              >
+                <Link 
+                  to="/cart" 
+                  onClick={() => setIsMobileMenuOpen(false)} 
+                  className="relative p-4 bg-primary/10 rounded-full hover:bg-primary/20 transition-all duration-300"
                 >
-                  Sign In
+                  <ShoppingCart size={28} className="text-primary" />
+                  {cartItemCount > 0 && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="absolute -top-1 -right-1 bg-accent-red text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center ring-2 ring-white animate-pulse-glow"
+                    >
+                      {cartItemCount}
+                    </motion.span>
+                  )}
                 </Link>
+              </motion.div>
+              {!isAuthenticated && (
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Link
+                    to="/login"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="px-10 py-4 bg-gradient-primary text-white text-lg rounded-full font-bold shadow-glow hover:shadow-glow-lg transition-all duration-300 genz-button"
+                  >
+                    Sign In
+                  </Link>
+                </motion.div>
               )}
             </motion.div>
           </motion.div>

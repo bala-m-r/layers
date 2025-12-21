@@ -6,6 +6,7 @@ import { CreditCard, MapPin, Truck, CheckCircle, AlertCircle } from 'lucide-reac
 import { orderService } from '../services/orderService';
 import { paymentService } from '../services/paymentService';
 import { addressService } from '../services/addressService';
+import { couponService } from '../services/couponService';
 import { cn } from '../utils/cn';
 
 const Checkout = () => {
@@ -27,18 +28,43 @@ const Checkout = () => {
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
   const [couponSuccess, setCouponSuccess] = useState('');
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
 
   useEffect(() => {
     if (!isAuthenticated) navigate('/login');
     if (items.length === 0) navigate('/cart');
   }, [isAuthenticated, items, navigate]);
 
-  const calculateTotal = () => {
+  const calculateSubtotal = () => {
     return items.reduce((sum, item) => {
       const price = item.variant?.price || 0;
       const quantity = item.quantity || 0;
       return sum + (price * quantity);
     }, 0);
+  };
+  
+  const calculateTotal = () => {
+    return Math.max(0, calculateSubtotal() - discountAmount);
+  };
+  
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) {
+      setCouponError('Please enter a coupon code');
+      return;
+    }
+    try {
+      const discount = await couponService.applyCoupon(couponCode, calculateSubtotal());
+      setDiscountAmount(discount);
+      setAppliedCoupon(couponCode);
+      setCouponSuccess('Coupon applied successfully!');
+      setCouponError('');
+    } catch (error) {
+      setCouponError(error.response?.data || 'Invalid coupon code');
+      setCouponSuccess('');
+      setDiscountAmount(0);
+      setAppliedCoupon(null);
+    }
   };
 
   const handleAddressSubmit = (e) => {
@@ -58,7 +84,7 @@ const Checkout = () => {
       const addressId = addressResponse.addressId;
 
       // 2. Create Order
-      const orderResponse = await orderService.createOrder(addressId, couponCode || null);
+      const orderResponse = await orderService.createOrder(addressId, appliedCoupon || null);
       const { orderId, amount } = orderResponse;
 
       // 3. Initialize Razorpay
@@ -332,24 +358,52 @@ const Checkout = () => {
                       type="text"
                       placeholder="Coupon Code"
                       value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                      className={cn(inputClass, "py-2 text-sm uppercase")}
+                      onChange={(e) => {
+                        setCouponCode(e.target.value.toUpperCase());
+                        setCouponError('');
+                        setCouponSuccess('');
+                      }}
+                      disabled={!!appliedCoupon}
+                      className={cn(inputClass, "py-2 text-sm uppercase", appliedCoupon && "bg-gray-50")}
                     />
-                    <button
-                      className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-black transition-colors"
-                      onClick={() => alert('Coupons temporarily disabled')}
-                    >
-                      Apply
-                    </button>
+                    {appliedCoupon ? (
+                      <button
+                        className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700 transition-colors"
+                        onClick={() => {
+                          setCouponCode('');
+                          setAppliedCoupon(null);
+                          setDiscountAmount(0);
+                          setCouponSuccess('');
+                          setCouponError('');
+                        }}
+                      >
+                        Remove
+                      </button>
+                    ) : (
+                      <button
+                        className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-black transition-colors"
+                        onClick={handleApplyCoupon}
+                      >
+                        Apply
+                      </button>
+                    )}
                   </div>
+                  {couponError && <p className="text-red-600 text-xs mt-1">{couponError}</p>}
+                  {couponSuccess && <p className="text-green-600 text-xs mt-1">{couponSuccess}</p>}
                 </div>
 
                 {/* Totals */}
                 <div className="space-y-3 border-t pt-4">
                   <div className="flex justify-between text-gray-600">
                     <span>Subtotal</span>
-                    <span>₹{calculateTotal().toLocaleString()}</span>
+                    <span>₹{calculateSubtotal().toLocaleString()}</span>
                   </div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-green-600">
+                      <span>Discount ({appliedCoupon})</span>
+                      <span className="font-medium">-₹{discountAmount.toLocaleString()}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-gray-600">
                     <span>Shipping</span>
                     <span className="text-green-600 font-medium">Free</span>

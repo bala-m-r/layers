@@ -15,5 +15,10 @@ export const productService = {
     const response = await api.get('/categories');
     return response.data;
   },
+  
+  searchProducts: async (params) => {
+    const response = await api.get('/products/search', { params });
+    return response.data;
+  },
 };
 

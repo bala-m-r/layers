@@ -54,5 +54,44 @@ export const adminService = {
     const response = await api.get('/admin/orders');
     return response.data;
   },
+  
+  updateOrderStatus: async (orderId, status) => {
+    const response = await api.put(`/admin/orders/${orderId}/status`, null, {
+      params: { status }
+    });
+    return response.data;
+  },
+  
+  // Coupon Management
+  createCoupon: async (couponData) => {
+    const response = await api.post('/admin/coupons', couponData);
+    return response.data;
+  },
+  
+  updateCoupon: async (couponId, couponData) => {
+    const response = await api.put(`/admin/coupons/${couponId}`, couponData);
+    return response.data;
+  },
+  
+  deleteCoupon: async (couponId) => {
+    const response = await api.delete(`/admin/coupons/${couponId}`);
+    return response.data;
+  },
+  
+  // Banner Management
+  createBanner: async (bannerData) => {
+    const response = await api.post('/admin/banners', bannerData);
+    return response.data;
+  },
+  
+  updateBanner: async (bannerId, bannerData) => {
+    const response = await api.put(`/admin/banners/${bannerId}`, bannerData);
+    return response.data;
+  },
+  
+  deleteBanner: async (bannerId) => {
+    const response = await api.delete(`/admin/banners/${bannerId}`);
+    return response.data;
+  },
 };
 

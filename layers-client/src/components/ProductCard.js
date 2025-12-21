@@ -31,16 +31,17 @@ const ProductCard = ({ product }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 30, scale: 0.95 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
-      className="group relative w-full"
+      className="group relative w-full genz-card"
     >
       <Link to={`/product/${product.productId}`} className="block">
         {/* Image Container */}
-        <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-background-subtle">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-card hover:shadow-floating transition-all duration-500">
           <motion.img
             src={imageUrl}
             alt={product.name}
@@ -55,22 +56,38 @@ const ProductCard = ({ product }) => {
           )} />
 
           {/* Badges */}
-          <div className="absolute top-3 left-3 flex flex-col gap-2">
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+            className="absolute top-3 left-3 flex flex-col gap-2 z-10"
+          >
             {product.brand && (
-              <span className="bg-white/95 backdrop-blur-md px-3 py-1 rounded text-[10px] uppercase font-bold tracking-widest text-text-primary shadow-sm">
+              <motion.span
+                whileHover={{ scale: 1.1 }}
+                className="glass px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-widest text-primary shadow-soft"
+              >
                 {product.brand}
-              </span>
+              </motion.span>
             )}
-            {/* Mock New Tag */}
-            <span className="bg-primary-royal text-white px-3 py-1 rounded text-[10px] uppercase font-bold tracking-widest shadow-sm self-start">
+            <motion.span
+              whileHover={{ scale: 1.1, rotate: 5 }}
+              className="bg-gradient-primary text-white px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-widest shadow-glow self-start"
+            >
               New
-            </span>
-          </div>
+            </motion.span>
+          </motion.div>
 
           {/* Wishlist Button */}
-          <button className="absolute top-3 right-3 p-2.5 rounded-full bg-white/90 backdrop-blur-sm text-text-secondary hover:text-accent-red hover:bg-white transition-all shadow-sm opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 duration-300">
-            <Heart size={18} />
-          </button>
+          <motion.button
+            initial={{ opacity: 0, scale: 0 }}
+            whileHover={{ scale: 1.1, rotate: 10 }}
+            whileTap={{ scale: 0.9 }}
+            animate={isHovered ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
+            className="absolute top-3 right-3 p-2.5 rounded-full glass text-primary hover:text-accent-red transition-all shadow-soft z-10"
+          >
+            <Heart size={18} fill="currentColor" />
+          </motion.button>
 
           {/* Quick Add Overlay */}
           <AnimatePresence>
@@ -82,9 +99,11 @@ const ProductCard = ({ product }) => {
                 transition={{ duration: 0.2 }}
                 className="absolute bottom-4 left-4 right-4 flex gap-2"
               >
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={handleQuickAdd}
-                  className="flex-1 bg-white text-text-primary font-bold py-3.5 rounded-lg shadow-floating flex items-center justify-center gap-2 hover:bg-primary-royal hover:text-white transition-all transform active:scale-95"
+                  className="flex-1 bg-gradient-primary text-white font-bold py-3.5 rounded-xl shadow-glow hover:shadow-glow-lg flex items-center justify-center gap-2 transition-all genz-button"
                 >
                   {isAdding ? (
                     <motion.div
@@ -98,24 +117,27 @@ const ProductCard = ({ product }) => {
                       <span className="text-xs uppercase tracking-wider">Quick Add</span>
                     </>
                   )}
-                </button>
+                </motion.button>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
         {/* Product Info */}
-        <div className="mt-5 space-y-1.5 px-1">
+        <div className="mt-5 space-y-2 px-1">
           <div className="flex justify-between items-start gap-4">
-            <h3 className="font-display font-bold text-text-primary text-lg leading-tight group-hover:text-primary-royal transition-colors line-clamp-1">
+            <h3 className="font-display font-black text-primary text-lg leading-tight group-hover:text-primary-dark transition-colors line-clamp-1">
               {product.name}
             </h3>
-            <span className="font-bold text-text-primary font-display tabular-nums">
+            <motion.span
+              whileHover={{ scale: 1.1 }}
+              className="font-black text-primary font-display tabular-nums text-xl"
+            >
               ₹{basePrice.toLocaleString()}
-            </span>
+            </motion.span>
           </div>
 
-          <p className="text-sm text-text-muted line-clamp-1 font-medium">{product.categoryName || "Collection 2025"}</p>
+          <p className="text-sm text-text-secondary line-clamp-1 font-semibold">{product.categoryName || "Collection 2025"}</p>
 
           {/* Color Swatches - Visible only on hover or always? Let's keep visible */}
           <div className="flex gap-1.5 pt-1">

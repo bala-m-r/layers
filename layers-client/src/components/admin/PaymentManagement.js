@@ -200,9 +200,25 @@ const PaymentManagement = () => {
                         ₹{(order.totalAmount || 0).toLocaleString()}
                       </td>
                       <td className="px-6 py-4">
-                        <span className={cn("px-2.5 py-1 rounded-full text-xs font-bold border", getStatusColor(order.orderStatus))}>
-                          {order.orderStatus}
-                        </span>
+                        <select
+                          value={order.orderStatus}
+                          onChange={async (e) => {
+                            try {
+                              await adminService.updateOrderStatus(order.orderId, e.target.value);
+                              fetchOrders();
+                            } catch (error) {
+                              alert('Failed to update order status: ' + error.message);
+                            }
+                          }}
+                          className={cn("px-2.5 py-1 rounded-full text-xs font-bold border", getStatusColor(order.orderStatus))}
+                        >
+                          <option value="PENDING">PENDING</option>
+                          <option value="CONFIRMED">CONFIRMED</option>
+                          <option value="PROCESSING">PROCESSING</option>
+                          <option value="SHIPPED">SHIPPED</option>
+                          <option value="DELIVERED">DELIVERED</option>
+                          <option value="CANCELLED">CANCELLED</option>
+                        </select>
                       </td>
                       <td className="px-6 py-4 text-sm text-text-secondary">
                         {order.createdAt ? new Date(order.createdAt).toLocaleDateString() : '-'}

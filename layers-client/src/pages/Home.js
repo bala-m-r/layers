@@ -10,7 +10,7 @@ const Home = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="min-h-screen bg-background-default"
+      className="min-h-screen bg-white"
     >
       <HeroSection />
 
@@ -23,38 +23,113 @@ const Home = () => {
       </div>
 
       {/* Brand Story Section */}
-      <section className="py-32 bg-primary-royal text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
-        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
-          <h2 className="text-sm font-bold tracking-[0.3em] uppercase mb-6 text-primary-light">Our Philosophy</h2>
-          <h3 className="text-4xl md:text-7xl font-black mb-10 leading-tight font-display">WE BELIEVE IN<br />LAYERS OF QUALITY</h3>
-          <p className="text-lg md:text-2xl text-white/80 leading-relaxed font-light max-w-3xl mx-auto">
+      <section className="py-32 bg-gradient-primary text-white relative overflow-hidden">
+        <motion.div
+          animate={{
+            backgroundPosition: ['0% 0%', '100% 100%', '0% 0%']
+          }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          className="absolute inset-0 bg-gradient-to-br from-primary via-primary-light to-primary-dark bg-[length:200%_200%]"
+        />
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          className="max-w-4xl mx-auto px-4 text-center relative z-10"
+        >
+          <motion.h2
+            animate={{ opacity: [0.7, 1, 0.7] }}
+            transition={{ duration: 3, repeat: Infinity }}
+            className="text-sm font-black tracking-[0.5em] uppercase mb-6 text-white/90"
+          >
+            Our Philosophy
+          </motion.h2>
+          <h3 className="text-4xl md:text-7xl font-black mb-10 leading-tight font-display drop-shadow-lg">
+            WE BELIEVE IN<br />
+            <motion.span
+              animate={{ 
+                textShadow: [
+                  '0 0 20px rgba(255,255,255,0.5)',
+                  '0 0 40px rgba(255,255,255,0.8)',
+                  '0 0 20px rgba(255,255,255,0.5)'
+                ]
+              }}
+              transition={{ duration: 3, repeat: Infinity }}
+            >
+              LAYERS OF QUALITY
+            </motion.span>
+          </h3>
+          <p className="text-lg md:text-2xl text-white/90 leading-relaxed font-medium max-w-3xl mx-auto">
             Founded in 2025, Layers was born from a desire to strip back fashion to its essence. No loud logos, just impeccable silhouettes and fabric that speaks for itself.
           </p>
-        </div>
+        </motion.div>
       </section>
 
       {/* Newsletter Section */}
-      <section className="py-24 bg-background-default">
+      <section className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-[2.5rem] p-10 md:p-24 shadow-card text-center relative overflow-hidden border border-gray-100">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-primary-light/40 rounded-full blur-[100px] transform translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
-            <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent-red/5 rounded-full blur-[100px] transform -translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="glass rounded-[3rem] p-10 md:p-24 shadow-floating text-center relative overflow-hidden border-2 border-primary/20"
+          >
+            <motion.div
+              animate={{
+                x: [0, 50, 0],
+                y: [0, -50, 0],
+                scale: [1, 1.2, 1]
+              }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-[100px] transform pointer-events-none"
+            />
+            <motion.div
+              animate={{
+                x: [0, -50, 0],
+                y: [0, 50, 0],
+                scale: [1, 1.2, 1]
+              }}
+              transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute bottom-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-[100px] transform pointer-events-none"
+            />
 
-            <h2 className="text-4xl md:text-5xl font-black mb-6 relative z-10 font-display text-text-primary">Join the Inner Circle</h2>
-            <p className="text-text-secondary mb-10 max-w-xl mx-auto relative z-10 text-lg">Subscribe to receive early access to new drops, exclusive editorial content, and member-only events.</p>
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-4xl md:text-5xl font-black mb-6 relative z-10 font-display text-gradient"
+            >
+              Join the Inner Circle
+            </motion.h2>
+            <p className="text-text-secondary mb-10 max-w-xl mx-auto relative z-10 text-lg font-medium">
+              Subscribe to receive early access to new drops, exclusive editorial content, and member-only events.
+            </p>
 
-            <form className="max-w-md mx-auto flex gap-2 relative z-10">
+            <motion.form
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="max-w-md mx-auto flex gap-3 relative z-10"
+            >
               <input
                 type="email"
                 placeholder="Enter your email"
-                className="flex-1 px-6 py-4 rounded-full bg-background-subtle border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-royal focus:border-transparent transition-all font-medium"
+                className="flex-1 px-6 py-4 rounded-full glass border-2 border-primary/30 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all font-medium text-primary placeholder:text-primary/50"
               />
-              <button className="px-8 py-4 bg-primary-royal text-text-light rounded-full font-bold hover:bg-primary-dark transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 active:scale-95 duration-300">
+              <motion.button
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.95 }}
+                type="submit"
+                className="px-8 py-4 bg-gradient-primary text-white rounded-full font-black hover:shadow-glow-lg transition-all shadow-glow genz-button"
+              >
                 Subscribe
-              </button>
-            </form>
-          </div>
+              </motion.button>
+            </motion.form>
+          </motion.div>
         </div>
       </section>
     </motion.div>

@@ -123,5 +123,16 @@ public class AdminController {
         List<Order> orders = adminService.getAllOrders();
         return ResponseEntity.ok(orders);
     }
+    
+    @PutMapping("/orders/{orderId}/status")
+    public ResponseEntity<?> updateOrderStatus(@PathVariable Integer orderId,
+                                               @RequestParam String status) {
+        try {
+            adminService.updateOrderStatus(orderId, status);
+            return ResponseEntity.ok("Order status updated");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
+        }
+    }
 }
 

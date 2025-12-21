@@ -24,6 +24,25 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
         Pageable pageable
     );
     
+    @Query("SELECT DISTINCT p FROM Product p " +
+           "LEFT JOIN p.variants v " +
+           "WHERE (:searchTerm IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
+           "OR LOWER(p.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
+           "OR LOWER(p.brand) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
+           "OR LOWER(v.color) LIKE LOWER(CONCAT('%', :searchTerm, '%'))) " +
+           "AND (:categoryId IS NULL OR p.category.categoryId = :categoryId) " +
+           "AND (:minPrice IS NULL OR p.basePrice >= :minPrice) " +
+           "AND (:maxPrice IS NULL OR p.basePrice <= :maxPrice) " +
+           "AND (:brand IS NULL OR LOWER(p.brand) = LOWER(:brand))")
+    Page<Product> searchProducts(
+        @Param("searchTerm") String searchTerm,
+        @Param("categoryId") Integer categoryId,
+        @Param("minPrice") BigDecimal minPrice,
+        @Param("maxPrice") BigDecimal maxPrice,
+        @Param("brand") String brand,
+        Pageable pageable
+    );
+    
     Page<Product> findAll(Pageable pageable);
 }
 

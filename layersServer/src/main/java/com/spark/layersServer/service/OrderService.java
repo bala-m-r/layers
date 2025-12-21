@@ -41,6 +41,18 @@ public class OrderService {
     @Autowired
     private ProductVariantRepository productVariantRepository;
     
+    @Autowired
+    private com.spark.layersServer.service.CouponService couponService;
+    
+    @Autowired
+    private com.spark.layersServer.repository.CouponRepository couponRepository;
+    
+    @Autowired
+    private com.spark.layersServer.repository.OrderCouponRepository orderCouponRepository;
+    
+    @Autowired(required = false)
+    private com.spark.layersServer.service.EmailService emailService;
+    
     @Value("${razorpay.key.id}")
     private String razorpayKeyId;
     
@@ -76,13 +88,25 @@ public class OrderService {
         }
         
         // Calculate total amount
-        BigDecimal totalAmount = cartItems.stream()
+        BigDecimal subtotal = cartItems.stream()
             .map(item -> item.getVariant().getPrice()
                 .multiply(BigDecimal.valueOf(item.getQuantity())))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         
-        // Apply coupon discount if provided (simplified - implement coupon logic as needed)
-        // For now, we'll skip coupon logic
+        // Apply coupon discount if provided
+        BigDecimal discountAmount = BigDecimal.ZERO;
+        if (request.getCouponCode() != null && !request.getCouponCode().trim().isEmpty()) {
+            try {
+                discountAmount = couponService.calculateDiscount(request.getCouponCode(), subtotal);
+            } catch (RuntimeException e) {
+                throw new RuntimeException("Coupon error: " + e.getMessage());
+            }
+        }
+        
+        BigDecimal totalAmount = subtotal.subtract(discountAmount);
+        if (totalAmount.compareTo(BigDecimal.ZERO) < 0) {
+            totalAmount = BigDecimal.ZERO;
+        }
         
         // Create Razorpay order
         RazorpayClient razorpay = new RazorpayClient(razorpayKeyId, razorpayKeySecret);
@@ -98,8 +122,22 @@ public class OrderService {
         order.setCustomer(customer);
         order.setAddress(address);
         order.setTotalAmount(totalAmount);
+        order.setDiscountAmount(discountAmount);
         order.setOrderStatus("PENDING");
         order.setRazorpayOrderId(razorpayOrder.get("id"));
+        
+        // Apply coupon if provided
+        if (request.getCouponCode() != null && !request.getCouponCode().trim().isEmpty() && discountAmount.compareTo(BigDecimal.ZERO) > 0) {
+            var couponOpt = couponRepository.findByCode(request.getCouponCode().toUpperCase());
+            if (couponOpt.isPresent()) {
+                com.spark.layersServer.model.OrderCoupon orderCoupon = new com.spark.layersServer.model.OrderCoupon();
+                orderCoupon.setOrder(order);
+                orderCoupon.setCoupon(couponOpt.get());
+                orderCoupon.setDiscountAmount(discountAmount);
+                order.getOrderCoupons().add(orderCoupon);
+                couponService.incrementCouponUsage(request.getCouponCode().toUpperCase());
+            }
+        }
         
         // Create order items and deduct inventory
         for (CartItem cartItem : cartItems) {
@@ -131,6 +169,15 @@ public class OrderService {
         // Clear cart
         cartItemRepository.deleteByCartCartId(cart.getCartId());
         
+        // Send order confirmation email
+        if (emailService != null) {
+            emailService.sendOrderConfirmation(
+                customer.getEmail(),
+                order.getOrderId().toString(),
+                totalAmount.toString()
+            );
+        }
+        
         return razorpayOrder;
     }
     
@@ -151,6 +198,15 @@ public class OrderService {
             .orElseThrow(() -> new RuntimeException("Order not found"));
         order.setOrderStatus(status);
         orderRepository.save(order);
+        
+        // Send status update email
+        if (emailService != null) {
+            emailService.sendOrderStatusUpdate(
+                order.getCustomer().getEmail(),
+                order.getOrderId().toString(),
+                status
+            );
+        }
     }
 }
 

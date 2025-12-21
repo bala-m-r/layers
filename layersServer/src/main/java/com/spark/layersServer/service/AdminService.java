@@ -191,5 +191,13 @@ public class AdminService {
     public List<Order> getAllOrders() {
         return orderRepository.findAll();
     }
+    
+    @Transactional
+    public void updateOrderStatus(Integer orderId, String status) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
+        order.setOrderStatus(status);
+        orderRepository.save(order);
+    }
 }
 

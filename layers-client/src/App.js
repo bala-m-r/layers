@@ -70,7 +70,7 @@ function App() {
   return (
     <Provider store={store}>
       <Router>
-        <div className="App bg-background-default min-h-screen text-text-primary font-sans flex flex-col">
+        <div className="App bg-white min-h-screen text-primary font-sans flex flex-col">
           <Navbar />
           <main className="flex-grow">
             <AnimatedRoutes />

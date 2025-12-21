@@ -51,6 +51,9 @@ public class AuthService {
     @Autowired
     CustomerRepository customerRepository;
     
+    @Autowired(required = false)
+    private com.spark.layersServer.service.EmailService emailService;
+    
     public JwtResponse authenticateUser(LoginRequest loginRequest) {
         UserPrincipal userPrincipal = null;
         
@@ -117,6 +120,11 @@ public class AuthService {
         customer.setEmail(savedUser.getEmail());
         customer.setName(savedUser.getUsername());
         customerRepository.save(customer);
+        
+        // Send welcome email
+        if (emailService != null) {
+            emailService.sendWelcomeEmail(savedUser.getEmail(), savedUser.getUsername());
+        }
         
         return savedUser;
     }

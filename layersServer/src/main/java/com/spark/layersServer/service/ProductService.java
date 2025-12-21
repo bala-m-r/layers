@@ -54,5 +54,12 @@ public class ProductService {
         
         return product;
     }
+    
+    public Page<Product> searchProducts(String searchTerm, Integer categoryId, 
+                                       BigDecimal minPrice, BigDecimal maxPrice, 
+                                       String brand, Pageable pageable) {
+        return productRepository.searchProducts(
+            searchTerm, categoryId, minPrice, maxPrice, brand, pageable);
+    }
 }
 

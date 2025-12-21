@@ -42,14 +42,18 @@ const Shop = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background-default pt-24 pb-20">
+    <div className="min-h-screen bg-white pt-24 pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-10 pb-6 border-b border-gray-100">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex flex-col md:flex-row justify-between items-end mb-10 pb-6 border-b-2 border-primary/20"
+        >
           <div>
-            <h1 className="text-4xl font-black text-text-primary mb-2 font-display">THE COLLECTION</h1>
-            <p className="text-text-secondary">Discover our latest arrivals and timeless essentials.</p>
+            <h1 className="text-4xl font-black text-gradient mb-2 font-display">THE COLLECTION</h1>
+            <p className="text-text-secondary font-medium">Discover our latest arrivals and timeless essentials.</p>
           </div>
 
           <div className="flex items-center gap-4 mt-4 md:mt-0">
@@ -62,7 +66,7 @@ const Shop = () => {
 
             <div className="relative group">
               <select
-                className="appearance-none bg-white border border-gray-200 rounded-lg px-4 py-3 pr-10 text-sm font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-royal/20"
+                className="appearance-none glass border-2 border-primary/30 rounded-xl px-4 py-3 pr-10 text-sm font-black text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
                 value={`${filters.sortBy}-${filters.sortDir}`}
                 onChange={(e) => {
                   const [sortBy, sortDir] = e.target.value.split('-');
@@ -92,8 +96,8 @@ const Shop = () => {
                 <button
                   onClick={() => handleFilterChange('categoryId', null)}
                   className={cn(
-                    "block w-full text-left px-3 py-2 rounded-md transition-colors text-sm",
-                    !filters.categoryId ? "bg-primary-royal text-white font-bold shadow-md" : "text-text-secondary hover:bg-gray-100"
+                    "block w-full text-left px-3 py-2 rounded-xl transition-all duration-300 text-sm font-bold",
+                    !filters.categoryId ? "bg-gradient-primary text-white shadow-glow" : "text-primary hover:bg-primary/10 hover:scale-105"
                   )}
                 >
                   All Categories
@@ -103,8 +107,8 @@ const Shop = () => {
                     key={cat.categoryId}
                     onClick={() => handleFilterChange('categoryId', cat.categoryId)}
                     className={cn(
-                      "block w-full text-left px-3 py-2 rounded-md transition-colors text-sm",
-                      filters.categoryId == cat.categoryId ? "bg-primary-royal text-white font-bold shadow-md" : "text-text-secondary hover:bg-gray-100"
+                      "block w-full text-left px-3 py-2 rounded-xl transition-all duration-300 text-sm font-bold",
+                      filters.categoryId == cat.categoryId ? "bg-gradient-primary text-white shadow-glow" : "text-primary hover:bg-primary/10 hover:scale-105"
                     )}
                   >
                     {cat.name}
@@ -168,9 +172,12 @@ const Shop = () => {
                     >
                       Previous
                     </button>
-                    <span className="px-6 py-3 bg-primary-royal text-white rounded-lg font-bold shadow-md">
+                    <motion.span
+                      whileHover={{ scale: 1.1 }}
+                      className="px-6 py-3 bg-gradient-primary text-white rounded-xl font-black shadow-glow"
+                    >
                       {filters.page + 1}
-                    </span>
+                    </motion.span>
                     <button
                       onClick={() => setFilters({ ...filters, page: filters.page + 1 })}
                       disabled={filters.page >= pagination.totalPages - 1}

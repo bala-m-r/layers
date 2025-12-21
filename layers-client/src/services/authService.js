@@ -22,5 +22,10 @@ export const authService = {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
   },
+  
+  googleLogin: async (googleData) => {
+    const response = await api.post('/auth/oauth/google', googleData);
+    return response.data;
+  },
 };
 
