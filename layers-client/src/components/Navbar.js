@@ -191,56 +191,66 @@ const Navbar = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
+              className="fixed inset-0 bg-black/60 backdrop-blur-md z-40 md:hidden"
             />
             
-            {/* Menu Panel */}
+            {/* Menu Panel - Full Screen on Mobile */}
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white z-50 md:hidden shadow-2xl flex flex-col"
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="fixed top-0 right-0 h-full w-full sm:w-96 bg-white z-50 md:hidden shadow-2xl flex flex-col overflow-hidden"
             >
-              {/* Header */}
-              <div className="flex items-center justify-between p-4 border-b-2 border-primary/10">
-                <h2 className="text-xl font-black text-gradient font-display">Menu</h2>
+              {/* Header with Logo */}
+              <div className="flex items-center justify-between p-5 border-b-2 border-primary/10 bg-gradient-to-r from-primary/5 to-transparent">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl font-black tracking-tighter text-gradient font-display">
+                    LAYERS
+                    <span className="text-accent-red font-bold text-3xl leading-none inline-block transform translate-y-0.5">.</span>
+                  </span>
+                </div>
                 <motion.button
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-2 rounded-lg hover:bg-primary/10 transition-colors"
+                  className="p-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors"
+                  aria-label="Close menu"
                 >
-                  <X size={24} className="text-primary" />
+                  <X size={22} className="text-primary" />
                 </motion.button>
               </div>
 
               {/* User Info (if authenticated) */}
               {isAuthenticated && (
-                <div className="px-4 py-3 border-b border-primary/10 bg-primary/5">
-                  <p className="text-sm font-bold text-primary">Hi, {user?.username}</p>
-                  <p className="text-xs text-text-secondary">Welcome back!</p>
-                </div>
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="px-5 py-4 border-b border-primary/10 bg-primary/5"
+                >
+                  <p className="text-base font-black text-primary">Hi, {user?.username}!</p>
+                  <p className="text-xs text-text-secondary mt-0.5">Welcome back</p>
+                </motion.div>
               )}
 
               {/* Navigation Links */}
-              <div className="flex-1 overflow-y-auto py-4">
-                <nav className="space-y-2 px-4">
+              <div className="flex-1 overflow-y-auto py-6 px-4">
+                <nav className="space-y-1">
                   {navLinks.map((link, idx) => (
                     <motion.div
                       key={link.path}
-                      initial={{ opacity: 0, x: 20 }}
+                      initial={{ opacity: 0, x: 30 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ 
-                        delay: idx * 0.05,
+                        delay: idx * 0.08,
                         type: "spring",
-                        stiffness: 300,
-                        damping: 25
+                        stiffness: 200,
+                        damping: 20
                       }}
                     >
                       <Link
                         to={link.path}
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="block px-4 py-3 rounded-xl font-bold text-base text-primary hover:bg-primary/10 hover:text-primary-dark transition-all duration-200"
+                        className="block px-5 py-4 rounded-2xl font-black text-lg text-primary hover:bg-gradient-primary hover:text-white transition-all duration-300 active:scale-95"
                       >
                         {link.name}
                       </Link>
@@ -250,26 +260,36 @@ const Navbar = () => {
               </div>
 
               {/* Bottom Actions */}
-              <div className="p-4 border-t-2 border-primary/10 space-y-3 bg-primary/5">
+              <div className="p-5 border-t-2 border-primary/10 bg-primary/5 space-y-3">
+                {/* Cart Button */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
+                  transition={{ delay: 0.4 }}
                 >
                   <Link
                     to="/cart"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-between px-4 py-3 bg-white rounded-xl border-2 border-primary/20 hover:border-primary hover:bg-primary/5 transition-all"
+                    className="flex items-center justify-between px-5 py-4 bg-white rounded-2xl border-2 border-primary/20 hover:border-primary hover:shadow-md transition-all active:scale-95"
                   >
                     <div className="flex items-center gap-3">
-                      <ShoppingCart size={20} className="text-primary" />
-                      <span className="font-bold text-primary">Cart</span>
+                      <div className="p-2 bg-primary/10 rounded-xl">
+                        <ShoppingCart size={22} className="text-primary" />
+                      </div>
+                      <div>
+                        <span className="font-black text-primary block">Shopping Cart</span>
+                        {cartItemCount > 0 && (
+                          <span className="text-xs text-text-secondary">
+                            {cartItemCount} {cartItemCount === 1 ? 'item' : 'items'}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     {cartItemCount > 0 && (
                       <motion.span
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        className="bg-accent-red text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center"
+                        className="bg-accent-red text-white text-sm font-black rounded-full h-7 w-7 flex items-center justify-center shadow-glow"
                       >
                         {cartItemCount}
                       </motion.span>
@@ -277,31 +297,32 @@ const Navbar = () => {
                   </Link>
                 </motion.div>
 
+                {/* Auth Button */}
                 {isAuthenticated ? (
                   <motion.button
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.35 }}
+                    transition={{ delay: 0.45 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => {
                       handleLogout();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white rounded-xl border-2 border-accent-red/30 hover:border-accent-red hover:bg-accent-red/10 transition-all"
+                    className="w-full flex items-center justify-center gap-3 px-5 py-4 bg-white rounded-2xl border-2 border-accent-red/30 hover:border-accent-red hover:bg-accent-red/5 transition-all"
                   >
-                    <LogOut size={18} className="text-accent-red" />
-                    <span className="font-bold text-accent-red">Logout</span>
+                    <LogOut size={20} className="text-accent-red" />
+                    <span className="font-black text-accent-red text-base">Logout</span>
                   </motion.button>
                 ) : (
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.35 }}
+                    transition={{ delay: 0.45 }}
                   >
                     <Link
                       to="/login"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="block w-full px-4 py-3 bg-gradient-primary text-white text-center rounded-xl font-black shadow-glow hover:shadow-glow-lg transition-all genz-button"
+                      className="block w-full px-5 py-4 bg-gradient-primary text-white text-center rounded-2xl font-black shadow-glow hover:shadow-glow-lg transition-all genz-button active:scale-95"
                     >
                       Sign In
                     </Link>
